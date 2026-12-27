@@ -16,7 +16,7 @@ function cardFrame(trigger: HTMLButtonElement, dialog: HTMLDialogElement) {
   const x = card.left + card.width / 2 - window.innerWidth / 2;
   const y = card.top + card.height / 2 - window.innerHeight / 2;
   return {
-    transform: `translate(${x}px,${y}px) scale(${card.width / dialog.offsetWidth})`,
+    transform: `translate(${x}px,${y}px) scale(${Math.min(1, card.width / dialog.offsetWidth)})`,
     opacity: 0,
   };
 }

@@ -22,8 +22,7 @@ export const education = [
     location: "Phagwara, Punjab",
     year: "2025 – 2029",
     status: "Current",
-    description:
-      "4-year engineering programme focused on software development, data structures, algorithms, and emerging technologies.",
+    description: "Four years of study in software development, data structures and algorithms.",
   },
   {
     id: 2,
@@ -32,7 +31,7 @@ export const education = [
     location: "India",
     year: "2024",
     status: "Completed",
-    description: "Completed higher secondary education with a focus on science stream.",
+    description: "Science stream.",
   },
   {
     id: 3,
@@ -41,6 +40,6 @@ export const education = [
     location: "India",
     year: "2022",
     status: "Completed",
-    description: "Completed secondary education with a strong academic foundation.",
+    description: "Secondary school certificate.",
   },
 ];

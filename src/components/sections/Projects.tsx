@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useRef, useEffect, type PointerEvent } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CodeXml, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CodeXml, Search, LayoutGrid, List, X } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import Image from "next/image";
 import type { Project } from "@/types";
-import Modal from "../shared/Modal";
+import ProjectDetail from "./ProjectDetail";
+import Skills from "./Skills";
 
 function Gallery({
   projects,
@@ -26,13 +27,18 @@ function Gallery({
 
     function update() {
       const left = el.scrollLeft;
+      const max = el.scrollWidth - el.clientWidth;
+      const progress = center === 0 && max > 0 ? (left / max) * stride * (cards.length - 1) : left;
       cards.forEach((card, i) => {
-        const offset = Math.max(-1, Math.min(1, (i * stride - left - center) / (center || stride || 1)));
+        const offset = Math.max(
+          -1,
+          Math.min(1, (i * stride - progress - center) / (center || stride || 1)),
+        );
         card.style.setProperty("--arc", offset.toFixed(3));
       });
 
       const first = left < 2;
-      const last = el.scrollWidth - el.clientWidth - left < 2;
+      const last = max - left < 2;
       setEdges((old) => (old.first === first && old.last === last ? old : { first, last }));
     }
     function measure() {
@@ -157,11 +163,22 @@ function Gallery({
 
 export default function Projects({ projects, synced }: { projects: Project[]; synced: boolean }) {
   const [detail, setDetail] = useState<{ project: Project; trigger: HTMLButtonElement }>();
-  const selected = detail?.project;
+  const [skill, setSkill] = useState("");
+  const [list, setList] = useState(false);
+  function select(project: Project, trigger: HTMLButtonElement) {
+    setDetail({ project, trigger });
+  }
+  function choose(skill: string) {
+    setSkill(skill);
+    setQuery("");
+    setSearch(false);
+  }
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
-  const visible = projects.filter((p) =>
-    [p.title, p.slug, ...p.tech].join(" ").toLowerCase().includes(query.toLowerCase().trim()),
+  const visible = projects.filter(
+    (p) =>
+      (!skill || p.tech.includes(skill)) &&
+      [p.title, p.slug, ...p.tech].join(" ").toLowerCase().includes(query.toLowerCase().trim()),
   );
   function toggle() {
     setSearch(!search);
@@ -169,68 +186,93 @@ export default function Projects({ projects, synced }: { projects: Project[]; sy
   }
 
   return (
-    <section id="projects" className="wrap projects">
-      <h2>
-        Projects<sup>{visible.length}</sup>
-      </h2>
-      <button
-        className="glass icon-btn find"
-        aria-expanded={search}
-        aria-label={search ? "Close search" : "Search projects"}
-        onClick={toggle}
-      >
-        {search ? <X size={17} /> : <Search size={17} />}
-      </button>
-      {search && (
-        <label className="glass search">
-          <Search size={16} />{" "}
-          <input
-            type="search"
-            aria-label="Project or technology"
-            placeholder="Project or technology"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            autoFocus
-            onKeyDown={(e) => {
-              if (e.key === "Escape") toggle();
-            }}
-          />
-        </label>
-      )}
-      {visible.length ? (
-        <Gallery
-          key={query}
-          projects={visible}
-          select={(project, trigger) => setDetail({ project, trigger })}
-        />
-      ) : (
-        <p className="empty" role="status">
-          {query ? "No matches. Try another name or technology." : "No public projects available."}
-        </p>
-      )}
-      {!synced && <small className="empty">Showing saved projects while GitHub is unavailable.</small>}
-      {detail && selected && (
-        <Modal trigger={detail.trigger} close={() => setDetail(undefined)}>
-          {selected.image && (
-            <div className="detail-image">
-              <Image src={selected.image} alt="" unoptimized fill />
-            </div>
-          )}
-          <h2 id="detail-title">{selected.title}</h2>
-          <small>{selected.tech.join(" · ")}</small>
-          {selected.description && <p>{selected.description}</p>}
-          <div className="links">
-            <a className="pill" href={selected.github} target="_blank" rel="noreferrer">
-              <FaGithub size={17} /> View code
-            </a>
-            {selected.live && (
-              <a className="link" href={selected.live} target="_blank" rel="noreferrer">
-                Live site <ArrowUpRight size={17} />
-              </a>
-            )}
+    <>
+      <Skills projects={projects} skill={skill} choose={choose} />
+      <section id="projects" className="wrap projects">
+        <h2>
+          Projects<sup aria-live="polite">{visible.length}</sup>
+        </h2>
+        <button
+          className="glass icon-btn mode"
+          aria-label={list ? "Show project cards" : "Show project list"}
+          onClick={() => setList(!list)}
+        >
+          {list ? <LayoutGrid size={17} /> : <List size={18} />}
+        </button>
+        <button
+          className="glass icon-btn find"
+          aria-expanded={search}
+          aria-label={search ? "Close search" : "Search projects"}
+          onClick={toggle}
+        >
+          {search ? <X size={17} /> : <Search size={17} />}
+        </button>
+        {search && (
+          <label className="glass search">
+            <Search size={16} />{" "}
+            <input
+              type="search"
+              aria-label="Project or technology"
+              placeholder="Project or technology"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === "Escape") toggle();
+              }}
+            />
+          </label>
+        )}
+        {skill && (
+          <div className="selected-filter">
+            <button
+              className="glass"
+              onClick={() => setSkill("")}
+              aria-label={"Clear " + skill + " filter"}
+            >
+              {skill}
+              <X size={14} />
+            </button>
           </div>
-        </Modal>
-      )}
-    </section>
+        )}
+        {visible.length && list ? (
+          <div className="index-list glass">
+            {visible.map((project, i) => (
+              <div className="index-entry" key={project.slug}>
+                <button aria-haspopup="dialog" onClick={(e) => select(project, e.currentTarget)}>
+                  <span className="index-no">{String(i + 1).padStart(2, "0")}</span>
+                  {project.image ? (
+                    <Image src={project.image} unoptimized alt="" width={64} height={44} />
+                  ) : (
+                    <CodeXml />
+                  )}
+                  <strong>{project.title}</strong>
+                  <small>{project.tech.join(" · ") || project.slug}</small>
+                  <ArrowUpRight size={18} />
+                </button>
+                <a
+                  aria-label={"View " + project.title + " on GitHub"}
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FaGithub size={18} />
+                </a>
+              </div>
+            ))}
+          </div>
+        ) : visible.length ? (
+          <Gallery key={skill + "-" + query} projects={visible} select={select} />
+        ) : (
+          <p className="empty" role="status">
+            {query || skill
+              ? "No matches. Try another name or technology."
+              : "No public projects available."}
+          </p>
+        )}
+        {!synced && <small className="empty">Showing saved projects while GitHub is unavailable.</small>}
+        {detail && <ProjectDetail {...detail} close={() => setDetail(undefined)} />}
+      </section>
+    </>
   );
 }

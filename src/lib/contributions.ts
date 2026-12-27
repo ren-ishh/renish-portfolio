@@ -42,3 +42,20 @@ export async function getContributions() {
     return [];
   }
 }
+
+// parseContributions returns a continuous sequence sorted by date.
+export function activityStats(days: Day[]) {
+  let total = 0,
+    activeDays = 0,
+    longest = 0,
+    streak = 0;
+  for (const { count } of days) {
+    total += count;
+    if (count > 0) {
+      activeDays++;
+      streak++;
+      longest = Math.max(longest, streak);
+    } else streak = 0;
+  }
+  return { total, activeDays, longest };
+}

@@ -22,7 +22,7 @@ const notes: Record<string, Notes> = {
     title: "QuickRent",
     description:
       "Compare local car, bike and scooter rentals, request a booking and manage a shop’s fleet.",
-    tech: ["Flask", "JavaScript", "Supabase"],
+    tech: ["Flask", "JavaScript", "Supabase", "Python", "SQL"],
     image: "/projects/quickrent.webp",
     live: "https://quickrent.vercel.app",
   },
@@ -30,7 +30,7 @@ const notes: Record<string, Notes> = {
     title: "TerraVise",
     description:
       "Ask questions about satellite images and compare scenes to see how a landscape has changed.",
-    tech: ["Python", "FastAPI", "NumPy"],
+    tech: ["Python", "FastAPI", "NumPy", "MiniLM"],
     image: "/projects/terravise.webp",
     live: null,
   },

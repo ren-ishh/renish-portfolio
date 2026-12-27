@@ -6,11 +6,15 @@ Next.js 16, React 19 and TypeScript. Swipe through the project rail or use the a
 
 Use Node.js 22.6 or later. Run `npm ci`, then `npm run dev`. Run `npm test`, `npm run lint` and `npm run build` before deploying. Use `npm start` to serve the production build.
 
-## Peak Run
+## Interactive terminal
 
-The handheld is a custom CSS controller for a small Canvas game. Click the display, D-pad or A button to play. With focus in the game, use ↑ or A to jump and Escape to pause. Leaving the page or scrolling the game out of sight pauses play. Only the best score is saved locally. The site theme sets the game sky, and reduced motion disables idle movement.
+Press Ctrl/⌘ K to focus the terminal. Enter `help` for clickable commands, Tab to finish a unique prefix, ↑ and ↓ to recall earlier commands, or Escape to return to the landscape. Try `whoami`, `cd projects`, `theme` or `shuffle`. Commands only control the page. History stays in memory and no input is executed as code.
+
+The wireframe mountains use a generated height field drawn with Canvas 2D. The animation pauses offscreen, in a hidden tab or when the visitor prefers reduced motion.
 
 ## Projects
+
+Select a skill to filter the cards, or switch to the list for direct GitHub links. The TerraVise and QuickRent details link to specific lines in pinned revisions of the source.
 
 The home page reads public, non-archived repositories owned by [ren-ishh](https://github.com/ren-ishh), excluding forks, the profile README and this portfolio. TerraVise is pinned first when present. The remaining projects follow GitHub push order. Search by repository, title or technology.
 

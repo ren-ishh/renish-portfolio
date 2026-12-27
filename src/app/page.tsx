@@ -1,6 +1,5 @@
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
-import Skills from "@/components/sections/Skills";
 import Activity from "@/components/sections/Activity";
 import Projects from "@/components/sections/Projects";
 import Contact from "@/components/sections/Contact";
@@ -14,7 +13,6 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <Skills />
       <Projects {...feed} />
       <Activity days={days} />
       <About />

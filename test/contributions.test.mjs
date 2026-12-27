@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseContributions } from "../src/lib/contributions.ts";
+import { parseContributions, activityStats } from "../src/lib/contributions.ts";
 
 const sample = Array.from({ length: 365 }, (_, index) => {
   const date = new Date(Date.UTC(2025, 0, index + 1)).toISOString().slice(0, 10);
@@ -19,4 +19,12 @@ test("orders GitHub activity by date and handles singular, zero and formatted co
 test("rejects partial calendars and missing counts instead of reporting false inactivity", () => {
   assert.throws(() => parseContributions(sample.slice(1).join("")));
   assert.throws(() => parseContributions(sample.join("").replace(/<tool-tip[^>]*>/, "")));
+});
+
+test("activity distinguishes contribution counts, active days and consecutive days", () => {
+  const counts = [2, 7, 0, 1, 0, 3, 1, 2];
+  const days = counts.map((count) => ({ count }));
+  assert.deepEqual(activityStats(days), { total: 16, activeDays: 6, longest: 3 });
+  assert.deepEqual(activityStats(days.slice(0, 4)), { total: 10, activeDays: 3, longest: 2 });
+  assert.deepEqual(activityStats([]), { total: 0, activeDays: 0, longest: 0 });
 });

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { FaGithub } from "react-icons/fa6";
 import { ArrowUpRight } from "lucide-react";
-import type { Day } from "@/lib/contributions";
+import { activityStats, type Day } from "@/lib/contributions";
 import { siteConfig } from "@/lib/data";
 
 const label = new Intl.DateTimeFormat("en-US", {
@@ -24,7 +24,7 @@ function describe(day: Day) {
 export default function Activity({ days }: { days: Day[] }) {
   const scroll = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState<Day>();
-  const total = days.reduce((sum, d) => sum + d.count, 0);
+  const { total, activeDays, longest } = activityStats(days);
   const offset = days.length ? new Date(days[0].date).getUTCDay() : 0;
   const columns = Math.ceil((days.length + offset) / 7);
   useEffect(() => {
@@ -104,9 +104,17 @@ export default function Activity({ days }: { days: Day[] }) {
               </div>
             </div>
             <div className="row totals">
-              <span>
-                <b>{total}</b> contributions in the last year
-              </span>
+              <div className="insights">
+                <span>
+                  <b>{total}</b> contributions in the last year
+                </span>
+                <span>
+                  <b>{activeDays}</b> active days
+                </span>
+                <span>
+                  Best streak <b>{longest} days</b>
+                </span>
+              </div>
               {current ? (
                 <span>{describe(current)}</span>
               ) : (
