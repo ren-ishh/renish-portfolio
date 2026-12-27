@@ -27,18 +27,13 @@ function Gallery({
 
     function update() {
       const left = el.scrollLeft;
-      const max = el.scrollWidth - el.clientWidth;
-      const progress = center === 0 && max > 0 ? (left / max) * stride * (cards.length - 1) : left;
       cards.forEach((card, i) => {
-        const offset = Math.max(
-          -1,
-          Math.min(1, (i * stride - progress - center) / (center || stride || 1)),
-        );
+        const offset = Math.max(-1, Math.min(1, (i * stride - left - center) / (center || stride || 1)));
         card.style.setProperty("--arc", offset.toFixed(3));
       });
 
       const first = left < 2;
-      const last = max - left < 2;
+      const last = el.scrollWidth - el.clientWidth - left < 2;
       setEdges((old) => (old.first === first && old.last === last ? old : { first, last }));
     }
     function measure() {
@@ -152,7 +147,7 @@ function Gallery({
                 </span>
               </span>
               <strong>{p.title}</strong>
-              <small>{p.tech.join("  ·  ") || p.slug}</small>
+              <small>{p.tech.slice(0, 3).join("  ·  ") || p.slug}</small>
             </span>
           </button>
         ))}
