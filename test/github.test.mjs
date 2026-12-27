@@ -58,5 +58,16 @@ test("distinguishes an empty profile from a GitHub outage", async (t) => {
   t.mock.method(console, "warn", () => {});
   const fallback = await getGitHubProjects();
   assert.equal(fallback.synced, false);
-  assert.ok(fallback.projects.length > 0);
+  assert.equal(fallback.projects[0].title, "TerraVise");
+});
+
+test("pins TerraVise and retains GitHub push order for the other cards", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json([repo, { ...repo, name: "quickrent" }, { ...repo, name: "TerraVise" }]),
+  );
+  const { projects } = await getGitHubProjects();
+  assert.deepEqual(
+    projects.map(({ title }) => title),
+    ["TerraVise", "Fresh Project", "QuickRent"],
+  );
 });

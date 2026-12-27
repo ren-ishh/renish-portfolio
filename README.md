@@ -6,9 +6,13 @@ Next.js 16, React 19 and TypeScript. Swipe through the project rail or use the a
 
 Use Node.js 22.6 or later. Run `npm ci`, then `npm run dev`. Run `npm test`, `npm run lint` and `npm run build` before deploying. Use `npm start` to serve the production build.
 
+## Peak Run
+
+The handheld is a custom CSS controller for a small Canvas game. Click the display, D-pad or A button to play. With focus in the game, use ↑ or A to jump and Escape to pause. Leaving the page or scrolling the game out of sight pauses play. Only the best score is saved locally. The site theme sets the game sky, and reduced motion disables idle movement.
+
 ## Projects
 
-The home page reads public, non-archived repositories owned by [ren-ishh](https://github.com/ren-ishh), excluding forks, the profile README and this portfolio. The most recently pushed projects appear first. Search by repository, title or technology.
+The home page reads public, non-archived repositories owned by [ren-ishh](https://github.com/ren-ishh), excluding forks, the profile README and this portfolio. TerraVise is pinned first when present. The remaining projects follow GitHub push order. Search by repository, title or technology.
 
 The heatmap reads the public GitHub contribution calendar hourly. It joins dates with counts from GitHub’s accessible tooltips. If the calendar markup changes or the service is unavailable, the site links to GitHub instead of showing unverified numbers.
 
@@ -24,7 +28,7 @@ All variables are optional for local development. Store secrets in the deploymen
 
 ## Assets
 
-The TerraVise and Paprish Foods covers use images from their respective project repositories. The QuickRent cover uses a [car photograph from Unsplash](https://images.unsplash.com/photo-1503376780353-7e6692767b70).
+The TerraVise cover is a custom contour illustration. The Paprish Foods cover comes from its project repository. The QuickRent cover uses a [car photograph from Unsplash](https://images.unsplash.com/photo-1503376780353-7e6692767b70).
 
 Additional Unsplash photographs used for the backdrop and project covers
 

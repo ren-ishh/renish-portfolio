@@ -10,7 +10,7 @@ import { siteConfig } from "@/lib/data";
 
 const title = "Renish R — Software Developer";
 const description =
-  "Computer science student at LPU building web applications and AI tools with Python, React and TypeScript. Open to internships and collaborations.";
+  "Renish R builds full-stack applications in TypeScript and Python. Explore TerraVise, a project for querying and comparing aerial imagery, and more work on GitHub.";
 
 export const metadata: Metadata = {
   title,

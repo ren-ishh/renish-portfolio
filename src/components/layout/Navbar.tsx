@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
-const links = ["Home", "Projects", "Activity", "Skills", "About"];
+const links = ["Home", "Skills", "Projects", "Activity", "About"];
 
 export default function Navbar() {
   const [active, setActive] = useState("home");
@@ -23,7 +23,7 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", update);
   }, []);
 
-  function toggleTheme() {
+  function applyTheme() {
     const root = document.documentElement;
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     try {
@@ -31,6 +31,19 @@ export default function Navbar() {
     } catch {
       /* The theme still works with storage disabled. */
     }
+  }
+
+  function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      applyTheme();
+      return;
+    }
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    document.documentElement.style.setProperty(
+      "--switch-origin",
+      left + width / 2 + "px " + (top + height / 2) + "px",
+    );
+    document.startViewTransition(applyTheme);
   }
 
   return (
@@ -64,12 +77,12 @@ export default function Navbar() {
         </nav>
         <div className="header-actions">
           <button
-            className="icon-btn glass theme"
+            className="icon-btn theme"
             onClick={toggleTheme}
             aria-label="Toggle light and dark mode"
           >
-            <Moon size={20} />
-            <Sun size={21} />
+            <Moon size={16} />
+            <Sun size={17} />
           </button>
           <a href="#contact" className="pill talk" onClick={() => setOpen(false)}>
             Let’s talk <ArrowUpRight size={18} />

@@ -12,7 +12,7 @@ export default function Skills() {
     <section id="skills" className="content">
       <div className="wrap">
         <h2>Skills & tools</h2>
-        <div className="toolkit">
+        <div className="glass toolkit">
           {groups.map(({ Icon, title, tools }) => (
             <div key={title}>
               <h3>

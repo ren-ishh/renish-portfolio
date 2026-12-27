@@ -18,9 +18,9 @@ export default function About() {
           up or choose where to go next.
         </p>
         <p>
-          Now I’m studying computer science at Lovely Professional University. With TerraVise, I’m
-          exploring a different use for text input. You can ask a question about a satellite image and
-          see what changed on the ground.
+          I’m studying computer science at Lovely Professional University. I still make small games. The
+          handheld at the top of this page runs Peak Run, a mountain runner I built with TypeScript and
+          Canvas.
         </p>
         <span className="location">
           <MapPin size={16} /> Punjab, India

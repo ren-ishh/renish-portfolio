@@ -14,9 +14,9 @@ export default async function Home() {
   return (
     <>
       <Hero />
+      <Skills />
       <Projects {...feed} />
       <Activity days={days} />
-      <Skills />
       <About />
       <Contact />
     </>

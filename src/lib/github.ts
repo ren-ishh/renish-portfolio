@@ -108,6 +108,12 @@ function project(slug: string, repo?: Repository): Project {
   };
 }
 
+function featuredFirst(projects: Project[]) {
+  const index = projects.findIndex(({ slug }) => slug.toLowerCase() === "terravise");
+  if (index > 0) projects.unshift(...projects.splice(index, 1));
+  return projects;
+}
+
 export async function getGitHubProjects() {
   try {
     const projects: Project[] = [];
@@ -136,9 +142,9 @@ export async function getGitHubProjects() {
       }
       if (repos.length < 100) break;
     }
-    return { projects, synced: true };
+    return { projects: featuredFirst(projects), synced: true };
   } catch (error) {
     console.warn("Using saved projects", error);
-    return { projects: Object.keys(notes).map((slug) => project(slug)), synced: false };
+    return { projects: featuredFirst(Object.keys(notes).map((slug) => project(slug))), synced: false };
   }
 }
