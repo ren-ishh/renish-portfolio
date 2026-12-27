@@ -1,25 +1,20 @@
-import Hero         from "@/components/sections/Hero";
-import About        from "@/components/sections/About";
-import Skills       from "@/components/sections/Skills";
-import Projects     from "@/components/sections/Projects";
-import Achievements from "@/components/sections/Achievements";
-import Education    from "@/components/sections/Education";
-import Contact      from "@/components/sections/Contact";
-import Blog from "@/components/sections/Blog";
+import Hero from "@/components/sections/Hero";
+import About from "@/components/sections/About";
+import Skills from "@/components/sections/Skills";
+import Projects from "@/components/sections/Projects";
+import Contact from "@/components/sections/Contact";
 import { getGitHubProjects } from "@/lib/github";
 
-export default async function Home() {
-  const projects = await getGitHubProjects();
+export const revalidate = 3600;
 
+export default async function Home() {
+  const feed = await getGitHubProjects();
   return (
     <>
       <Hero />
-      <About />
+      <Projects {...feed} />
       <Skills />
-      <Projects projects={projects} />
-      <Achievements />
-      <Education />
-      <Blog/>
+      <About />
       <Contact />
     </>
   );

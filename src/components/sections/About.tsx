@@ -1,115 +1,51 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { MapPin, GraduationCap, Code2, Rocket } from "lucide-react";
-import { siteConfig } from "@/lib/data";
-import { useScrollAnimation } from "@/hooks/useScrollAnimation";
-
-const cards = [
-  { Icon: GraduationCap, title: "Student",   body: "1st-year B.Tech CSE at Lovely Professional University, Punjab." },
-  { Icon: Code2,         title: "Builder",   body: "Turning ideas into real projects with Python, JavaScript & the web stack." },
-  { Icon: Rocket,        title: "Ambitious", body: "Obsessed with growth — building skills and a career in software engineering." },
-  { Icon: MapPin,        title: "Location",  body: "Based in India · studying in Punjab · open to remote opportunities." },
-];
-
-function Card({ Icon, title, body, index }: typeof cards[0] & { index: number }) {
-  const { ref, inView } = useScrollAnimation("-5% 0px");
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] as const }}
-      className="glass"
-      whileHover={{
-        y: -6,
-        borderColor: "rgba(255,255,255,0.14)",
-        boxShadow: "0 24px 48px rgba(0,0,0,0.45)",
-        transition: { type: "spring", stiffness: 380, damping: 28 },
-      }}
-      style={{ padding: "1.5rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}
-    >
-      <div style={{
-        width: 38, height: 38, borderRadius: "9px",
-        display: "flex", alignItems: "center", justifyContent: "center",
-        background: "rgba(255,255,255,0.06)",
-        border: "1px solid rgba(255,255,255,0.08)",
-      }}>
-        <Icon size={17} color="rgba(255,255,255,0.75)" />
-      </div>
-      <p style={{ fontSize: "0.825rem", fontWeight: 600, color: "white" }}>{title}</p>
-      <p style={{ fontSize: "0.8rem", color: "rgba(255,255,255,0.42)", lineHeight: 1.65 }}>{body}</p>
-    </motion.div>
-  );
-}
+import { MapPin } from "lucide-react";
+import { education, certificates } from "@/lib/data";
 
 export default function About() {
-  const { ref: headRef, inView } = useScrollAnimation();
-
   return (
     <section id="about" className="section">
-      <div className="container">
-
-        {/* header */}
-        <div ref={headRef} className="section-head">
-          <motion.p
-            className="section-label glass-sm"
-            initial={{ opacity: 0, y: 10 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-            style={{ padding: "6px 14px", borderRadius: "99px" }}
-          >
-            About
-          </motion.p>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] as const }}
-            style={{
-              fontSize: "clamp(2rem, 5vw, 3rem)",
-              fontWeight: 700,
-              letterSpacing: "-0.035em",
-              color: "white",
-              lineHeight: 1.1,
-              marginBottom: "1.25rem",
-            }}
-          >
-            Aspiring engineer.<br />
-            <span style={{ color: "rgba(255,255,255,0.3)" }}>Always building.</span>
-          </motion.h2>
-
-          <motion.p
-            className="section-prose"
-            initial={{ opacity: 0, y: 16 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] as const }}
-            style={{
-              fontSize: "1rem",
-              color: "rgba(255,255,255,0.42)",
-              lineHeight: 1.8,
-            }}
-          >
-            I&apos;m Renish — a first-year Computer Science student from India with a clear goal: 
-            build a meaningful career in software engineering. I&apos;m drawn to the craft of writing 
-            clean code, solving real problems, and turning ideas into things people can actually use.
-            <br /><br />
-            Right now I&apos;m focused on deepening my fundamentals in Python and JavaScript while 
-            exploring full-stack web development. Every project, course, and late-night debugging 
-            session is a step forward.
-          </motion.p>
+      <div className="wrap split">
+        <div>
+          <h2>
+            About me<span>.</span>
+          </h2>
+          <p>
+            I’m Renish, a computer science student at Lovely Professional University. I like working on
+            both sides of a web app, from the first screen a visitor sees to the API behind it.
+          </p>
+          <p>
+            My projects started with a text adventure in Python. These days I’m exploring how AI can help
+            people read satellite images and spot changes over time.
+          </p>
+          <span className="location">
+            <MapPin size={18} /> Punjab, India
+          </span>
         </div>
-
-        {/* cards grid */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-          gap: "1rem",
-        }}>
-          {cards.map((c, i) => (
-            <Card key={c.title} {...c} index={i} />
-          ))}
+        <div className="timeline">
+          <details id="education" open>
+            <summary>Education</summary>
+            {education.map((item) => (
+              <div key={item.id}>
+                <div>
+                  {item.degree}
+                  <small>{item.institution}</small>
+                </div>
+                <time>{item.year}</time>
+              </div>
+            ))}
+          </details>
+          <details id="achievements">
+            <summary>Certifications</summary>
+            {certificates.map((item) => (
+              <div key={item.title}>
+                <div>
+                  {item.title}
+                  <small>{item.issuer}</small>
+                </div>
+                <time>{item.year}</time>
+              </div>
+            ))}
+          </details>
         </div>
       </div>
     </section>

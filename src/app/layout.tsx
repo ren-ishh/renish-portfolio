@@ -1,67 +1,39 @@
-import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata } from "next";
+import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/caveat";
+import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
-import Navbar        from "@/components/layout/Navbar";
-import Footer        from "@/components/layout/Footer";
-import GlassCursor   from "@/components/ui/GlassCursor"; 
-import ScrollProgress from "@/components/shared/ScrollProgress";
-import LoadingScreen from "@/components/shared/LoadingScreen";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import { siteConfig } from "@/lib/data";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
+const title = "Renish R — Software Developer";
+const description =
+  "Computer science student at LPU building web applications and AI tools with Python, React and TypeScript. Open to internships and collaborations.";
 
 export const metadata: Metadata = {
-  title: "Renish R — Software Developer",
-  description:
-    "First-year B.Tech CSE student at LPU building real-world projects. Open to internships and collaborations.",
-  keywords: ["Renish", "Renish R", "Full Stack Developer", "React", "Next.js", "LPU", "DevOps"],
-  authors: [{ name: "Renish R" }],
-  creator: "Renish R",
-  metadataBase: new URL("https://renish-portfolio-wheat.vercel.app"),
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: "https://renish-portfolio-wheat.vercel.app",
-    title: "Renish R — Software Developer",
-    description: "Building real-world projects. Open to internships.",
-    siteName: "Renish R",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Renish R Portfolio" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Renish R",
-    description: "Full Stack Developer — React, Next.js, Node.js",
-    images: ["/og-image.png"],
-  },
-  robots: { index: true, follow: true },
-};
-
-export const viewport: Viewport = {
-  themeColor:  "#080808",
-  colorScheme: "dark",
-  // Prevents mobile browsers (like iOS Safari) from zooming in on form inputs
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
+  title,
+  description,
+  authors: [{ name: siteConfig.fullName }],
+  metadataBase: new URL(siteConfig.url),
+  openGraph: { type: "website", title, description, url: siteConfig.url, images: ["/og-image.png"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/og-image.png"] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <LoadingScreen />
-        <GlassCursor /> 
-        <ScrollProgress />
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}`,
+          }}
+        />
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
         <Navbar />
-        <main>{children}</main>
+        <main id="main">{children}</main>
         <Footer />
       </body>
     </html>

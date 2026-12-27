@@ -1,40 +1,137 @@
-// src/lib/github.ts — repos you've starred on GitHub, daily ISR
-
 import type { Project } from "@/types";
 
-const USER = "ren-ishh";
+const user = "ren-ishh";
+const excluded = new Set([user, "renish-portfolio"]);
 
-export async function getGitHubProjects(): Promise<Project[]> {
+type Repository = {
+  name: string;
+  fork: boolean;
+  archived: boolean;
+  private: boolean;
+  owner: { login: string };
+  homepage: string | null;
+  description: string | null;
+  language: string | null;
+};
+
+// GitHub doesn't always have a description or the complete stack.
+// These notes also let the site render useful work during an API outage.
+type Notes = Pick<Project, "title" | "description" | "tech" | "image" | "live">;
+const notes: Record<string, Notes> = {
+  quickrent: {
+    title: "QuickRent",
+    description:
+      "Compare local car, bike and scooter rentals, request a booking and manage a shop’s fleet.",
+    tech: ["Flask", "JavaScript", "Supabase"],
+    image: "/projects/quickrent.webp",
+    live: "https://quickrent.vercel.app",
+  },
+  TerraVise: {
+    title: "TerraVise",
+    description:
+      "Ask questions about satellite images and compare scenes to see how a landscape has changed.",
+    tech: ["Python", "FastAPI", "NumPy"],
+    image: "/projects/terravise.webp",
+    live: null,
+  },
+  "product-site": {
+    title: "Paprish Foods",
+    description:
+      "A product catalog for an Indian food brand with an admin interface for managing the range.",
+    tech: ["TypeScript", "React", "Supabase"],
+    image: "/projects/product-site.webp",
+    live: "https://www.paprishfoods.com/",
+  },
+  portfolio2: {
+    title: "Portfolio II",
+    description: "A personal portfolio built with React and TypeScript.",
+    tech: ["TypeScript", "React"],
+    live: "https://portfolio2-ruddy-two-88.vercel.app",
+  },
+  "business-management-system-": {
+    title: "Business Management System",
+    description: "A dashboard and API for managing business operations.",
+    tech: ["JavaScript", "Python", "SQL"],
+    live: null,
+  },
+  project121: {
+    title: "School Website",
+    description: "A responsive school website built with HTML and Tailwind CSS.",
+    tech: ["HTML", "Tailwind CSS"],
+    live: null,
+  },
+  "campus-connect": {
+    title: "Campus Connect",
+    description: "Find campus events, discover clubs and message classmates.",
+    tech: ["TypeScript", "React", "Node.js"],
+    live: null,
+  },
+  "student-institution-management-system": {
+    title: "Student Institution Management",
+    description: "Manage student records and course information in the browser.",
+    tech: ["JavaScript", "HTML", "CSS"],
+    live: null,
+  },
+  "business-card": {
+    title: "Digital Business Card",
+    description: "A lightweight, shareable profile page.",
+    tech: ["HTML", "CSS"],
+    live: null,
+  },
+  "text-game": {
+    title: "Text Adventure Game",
+    description:
+      "Explore connected rooms, collect items and follow branching story paths in the terminal.",
+    tech: ["Python"],
+    live: null,
+  },
+};
+
+function project(slug: string, repo?: Repository): Project {
+  const info = Object.hasOwn(notes, slug) ? notes[slug] : undefined;
+  const homepage = repo ? repo.homepage : info?.live;
+  return {
+    slug,
+    title: info?.title ?? slug.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    description: repo?.description?.trim() || info?.description || "",
+    tech: info?.tech ?? (repo?.language ? [repo.language] : []),
+    github: `https://github.com/${user}/${slug}`,
+    live: homepage && /^https?:\/\//i.test(homepage) && URL.canParse(homepage) ? homepage : null,
+    image: info?.image,
+  };
+}
+
+export async function getGitHubProjects() {
   try {
-    const res = await fetch(`https://api.github.com/users/${USER}/starred`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        ...(process.env.GITHUB_TOKEN && {
-          Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-        }),
-      },
-      next: { revalidate: 86400 },
-    });
-
-    if (!res.ok) return [];
-
-    const repos = await res.json();
-
-    return repos
-      .filter((r: any) => r.owner?.login === USER)
-      .map((r: any, i: number): Project => ({
-        id: r.id,
-        title: r.name,
-        description: r.description ?? "",
-        longDescription: r.description ?? "",
-        tech: r.language ? [r.language] : [],
-        github: r.html_url,
-        live: r.homepage || null,
-        status: r.archived ? "archived" : "active",
-        featured: i < 3,
-      }));
-  } catch (err) {
-    console.error("Failed to fetch starred repos:", err);
-    return [];
+    const projects: Project[] = [];
+    for (let page = 1; ; page++) {
+      const url = `https://api.github.com/users/${user}/repos?type=owner&sort=pushed&per_page=100&page=${page}`;
+      const res = await fetch(url, {
+        headers: {
+          Accept: "application/vnd.github+json",
+          ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+        },
+        signal: AbortSignal.timeout(8000),
+        next: { revalidate: 3600 },
+      });
+      if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+      const repos: Repository[] = await res.json();
+      for (const repo of repos) {
+        if (
+          repo.owner.login !== user ||
+          repo.private ||
+          repo.fork ||
+          repo.archived ||
+          excluded.has(repo.name)
+        )
+          continue;
+        projects.push(project(repo.name, repo));
+      }
+      if (repos.length < 100) break;
+    }
+    return { projects, synced: true };
+  } catch (error) {
+    console.warn("Using saved projects", error);
+    return { projects: Object.keys(notes).map((slug) => project(slug)), synced: false };
   }
 }
