@@ -8,6 +8,7 @@ import styles from "./arcade.module.css";
 
 export default function Arcade() {
   const screen = useRef<HTMLCanvasElement>(null);
+  const jumpButton = useRef<HTMLButtonElement>(null);
   const device = useRef<HTMLDivElement>(null);
   const [game] = useState(() => new Runner());
   const record = useRef(0);
@@ -17,6 +18,12 @@ export default function Arcade() {
   const active = phase === "running";
 
   function play() {
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      jumpButton.current?.animate(
+        [{ translate: "0 0" }, { translate: "0 0.75cqw", offset: 0.32 }, { translate: "0 0" }],
+        { duration: 155, easing: "ease-out" },
+      );
+    }
     game.jump();
     setPhase(game.phase);
   }
@@ -124,20 +131,25 @@ export default function Arcade() {
         className={styles.device}
         data-running={active}
         onPointerMove={(e) => {
-          if (active || e.pointerType !== "mouse") return;
+          if (
+            active ||
+            e.pointerType !== "mouse" ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches
+          )
+            return;
           const box = e.currentTarget.getBoundingClientRect();
+          const x = (e.clientX - box.left) / box.width;
+          e.currentTarget.style.setProperty("--glint", (x - 0.5) * 64 + "%");
           e.currentTarget.style.setProperty(
             "--pitch",
             (0.5 - (e.clientY - box.top) / box.height) * 16 + "deg",
           );
-          e.currentTarget.style.setProperty(
-            "--yaw",
-            ((e.clientX - box.left) / box.width - 0.5) * 18 + "deg",
-          );
+          e.currentTarget.style.setProperty("--yaw", (x - 0.5) * 18 + "deg");
         }}
         onPointerLeave={(e) => {
           e.currentTarget.style.removeProperty("--yaw");
           e.currentTarget.style.removeProperty("--pitch");
+          e.currentTarget.style.removeProperty("--glint");
         }}
       >
         <button className={styles.pad} onClick={play} aria-label={action + " with D-pad"}>
@@ -151,7 +163,7 @@ export default function Arcade() {
         >
           <canvas ref={screen} width="160" height="80" />
         </button>
-        <button className={styles.jump} onClick={play} aria-label={action + " with A"}>
+        <button ref={jumpButton} className={styles.jump} onClick={play} aria-label={action + " with A"}>
           A
         </button>
         <button

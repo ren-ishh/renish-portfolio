@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
 const links = ["Home", "Skills", "Projects", "Activity", "About"];
@@ -8,6 +8,25 @@ const links = ["Home", "Skills", "Projects", "Activity", "About"];
 export default function Navbar() {
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = nav.current!;
+    function align() {
+      const link = el.querySelector<HTMLElement>("[aria-current]");
+      if (!link || !link.offsetWidth) {
+        el.removeAttribute("data-tracking");
+        return;
+      }
+      el.style.setProperty("--pill-x", link.offsetLeft + "px");
+      el.style.setProperty("--pill-width", link.offsetWidth + "px");
+      el.dataset.tracking = "true";
+    }
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [active]);
 
   useEffect(() => {
     const sections = document.querySelectorAll<HTMLElement>("main > section");
@@ -63,7 +82,7 @@ export default function Navbar() {
           </svg>
           Renish R
         </a>
-        <nav id="nav" className={open ? "glass open" : "glass"} aria-label="Main">
+        <nav ref={nav} id="nav" className={open ? "glass open" : "glass"} aria-label="Main">
           {links.map((label) => (
             <a
               key={label}

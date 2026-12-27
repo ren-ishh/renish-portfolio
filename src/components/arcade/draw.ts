@@ -126,6 +126,17 @@ export function draw(
       if (c !== " ") rect(23 + x, top + y, 1, 1, palette[c]);
     }),
   );
+  // The scarf and snow use distance, so they freeze along with a paused run.
+  const flutter = Math.round(Math.sin(game.distance / 4 + time * 2));
+  rect(21, top + 5, 5, 2, palette.r);
+  rect(18, top + 5 + flutter, 4, 2, palette.r);
+  if (game.velocity > 0) {
+    const t = (121 - game.velocity) / 330;
+    for (let i = 0; i < 6; i++) {
+      const y = 65 - (28 + i * 8) * t + 180 * t * t;
+      if (y < 66) rect(27 - (24 + i * 12) * t, y, (i % 2) + 1, 1, snow);
+    }
+  }
   const stride = game.height || Math.floor(game.distance / 6) % 2 ? 2 : 0;
   rect(25 - stride, top + 10, 4, 2, ink);
   rect(30 + stride, top + 10, 4, 2, ink);

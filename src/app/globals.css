@@ -180,6 +180,26 @@ nav a[aria-current] {
   background: var(--active);
   box-shadow: 0 2px 6px #27435c10;
 }
+@media (min-width: 761px) {
+  nav[data-tracking] a[aria-current] {
+    background: none;
+    box-shadow: none;
+  }
+  nav[data-tracking]::before {
+    content: "";
+    position: absolute;
+    inset: 5px auto 5px 0;
+    z-index: -1;
+    background: var(--active);
+    border-radius: 30px;
+    box-shadow: 0 2px 6px #27435c10;
+    width: var(--pill-width);
+    transform: translateX(var(--pill-x));
+    transition:
+      transform 0.36s cubic-bezier(0.21, 0.93, 0.32, 1.09),
+      width 0.32s ease;
+  }
+}
 nav a:hover,
 .link:hover,
 footer a:hover,
@@ -922,7 +942,7 @@ dialog {
   color: var(--ink);
   background: color-mix(in srgb, var(--paper) 83%, transparent);
 }
-dialog[open] {
+dialog[open]:not(.from-card) {
   animation: arrive 0.25s ease-out;
 }
 dialog::backdrop {

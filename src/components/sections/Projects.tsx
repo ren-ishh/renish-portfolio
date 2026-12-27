@@ -7,7 +7,13 @@ import Image from "next/image";
 import type { Project } from "@/types";
 import Modal from "../shared/Modal";
 
-function Gallery({ projects, select }: { projects: Project[]; select: (project: Project) => void }) {
+function Gallery({
+  projects,
+  select,
+}: {
+  projects: Project[];
+  select: (project: Project, trigger: HTMLButtonElement) => void;
+}) {
   const rail = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ first: true, last: false });
   const drag = useRef({ x: 0, left: 0, moved: false });
@@ -101,7 +107,7 @@ function Gallery({ projects, select }: { projects: Project[]; select: (project: 
             aria-haspopup="dialog"
             aria-label={p.title + ", " + (i + 1) + " of " + projects.length}
             onClick={(e) => {
-              if (!drag.current.moved || !e.detail) select(p);
+              if (!drag.current.moved || !e.detail) select(p, e.currentTarget);
             }}
           >
             <span className="cover">
@@ -124,7 +130,8 @@ function Gallery({ projects, select }: { projects: Project[]; select: (project: 
 }
 
 export default function Projects({ projects, synced }: { projects: Project[]; synced: boolean }) {
-  const [selected, select] = useState<Project>();
+  const [detail, setDetail] = useState<{ project: Project; trigger: HTMLButtonElement }>();
+  const selected = detail?.project;
   const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
   const visible = projects.filter((p) =>
@@ -165,15 +172,19 @@ export default function Projects({ projects, synced }: { projects: Project[]; sy
         </label>
       )}
       {visible.length ? (
-        <Gallery key={query} projects={visible} select={select} />
+        <Gallery
+          key={query}
+          projects={visible}
+          select={(project, trigger) => setDetail({ project, trigger })}
+        />
       ) : (
         <p className="empty" role="status">
           {query ? "No matches. Try another name or technology." : "No public projects available."}
         </p>
       )}
       {!synced && <small className="empty">Showing saved projects while GitHub is unavailable.</small>}
-      {selected && (
-        <Modal close={() => select(undefined)}>
+      {detail && selected && (
+        <Modal trigger={detail.trigger} close={() => setDetail(undefined)}>
           {selected.image && (
             <div className="detail-image">
               <Image src={selected.image} alt="" unoptimized fill />
