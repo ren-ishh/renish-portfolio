@@ -73,12 +73,13 @@ export default function Navbar() {
     >
       <div className="wrap header-inner">
         <a className="brand" href="#home" onClick={() => setOpen(false)}>
-          <svg viewBox="0 0 40 36" width="39" height="36" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
             <path
               fill="currentColor"
-              d="M1 2h21c8 0 13 4 13 11 0 5-3 9-8 10l8 11H24L13 18h9c3 0 4-2 4-4.5S24 9 21 9H1zM1 13h9v21H1z"
+              d="M3 11 11 3h14a12 12 0 0 1 3 23.6L38 37H26L12 20h13a4.5 4.5 0 0 0 0-9Z"
             />
-            <path fill="var(--accent)" d="M1 34h9l7-10-5-7z" />
+            <path fill="#1547bc" d="m12 20 6.7 8.15L12 37H3Z" />
+            <path className="fold" fill="var(--accent)" d="m3 17 9-6v18l-9 8Z" />
           </svg>
           Renish R
         </a>

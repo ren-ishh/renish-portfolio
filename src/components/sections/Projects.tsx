@@ -20,10 +20,31 @@ function Gallery({
 
   useEffect(() => {
     const el = rail.current!;
+    const cards = Array.from(el.querySelectorAll<HTMLElement>(".print"));
+    let stride = 0;
+    let center = 0;
+
     function update() {
-      setEdges({ first: el.scrollLeft < 2, last: el.scrollWidth - el.clientWidth - el.scrollLeft < 2 });
+      const left = el.scrollLeft;
+      cards.forEach((card, i) => {
+        const offset = Math.max(-1, Math.min(1, (i * stride - left - center) / (center || stride || 1)));
+        card.style.setProperty("--arc", offset.toFixed(3));
+      });
+
+      const first = left < 2;
+      const last = el.scrollWidth - el.clientWidth - left < 2;
+      setEdges((old) => (old.first === first && old.last === last ? old : { first, last }));
     }
-    const observer = new ResizeObserver(update);
+    function measure() {
+      const [a, b] = el.querySelectorAll<HTMLElement>(".project");
+      stride = b ? b.offsetLeft - a.offsetLeft : 0;
+      center =
+        el.clientWidth < 550 || cards.length < 2
+          ? 0
+          : Math.min(el.clientWidth - a.offsetWidth, stride * (cards.length - 1)) / 2;
+      update();
+    }
+    const observer = new ResizeObserver(measure);
     observer.observe(el);
     el.addEventListener("scroll", update, { passive: true });
     return () => {
@@ -103,25 +124,30 @@ function Gallery({
         {projects.map((p, i) => (
           <button
             key={p.slug}
-            className="glass project"
+            className="project"
             aria-haspopup="dialog"
             aria-label={p.title + ", " + (i + 1) + " of " + projects.length}
             onClick={(e) => {
               if (!drag.current.moved || !e.detail) select(p, e.currentTarget);
             }}
           >
-            <span className="cover">
-              {p.image ? (
-                <Image src={p.image} alt="" unoptimized fill draggable={false} />
-              ) : (
-                <CodeXml size={36} />
-              )}
-              <span className="expand">
-                <ArrowUpRight size={17} />
+            <span className="print glass">
+              <span className="cover">
+                <span className="frame-number" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {p.image ? (
+                  <Image src={p.image} alt="" unoptimized fill draggable={false} />
+                ) : (
+                  <CodeXml size={36} />
+                )}
+                <span className="expand">
+                  <ArrowUpRight size={17} />
+                </span>
               </span>
+              <strong>{p.title}</strong>
+              <small>{p.tech.join("  ·  ") || p.slug}</small>
             </span>
-            <strong>{p.title}</strong>
-            <small>{p.tech.join("  ·  ") || p.slug}</small>
           </button>
         ))}
       </div>

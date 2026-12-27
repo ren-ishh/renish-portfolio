@@ -504,7 +504,7 @@ sup {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   scroll-behavior: smooth;
-  padding: 21px 0 32px;
+  padding: 32px 0 48px;
   cursor: grab;
   overscroll-behavior-inline: contain;
 }
@@ -521,17 +521,58 @@ sup {
   cursor: grabbing;
 }
 .project {
-  padding: 7px 7px 13px;
+  position: relative;
   min-width: 0;
   scroll-snap-align: start;
   user-select: none;
+  text-align: left;
+}
+.print {
+  --arc: 0;
+  height: 100%;
+  transform: translateY(calc(18px * var(--arc) * var(--arc))) rotate(calc(5deg * var(--arc)))
+    scale(calc(1 - 0.045 * var(--arc) * var(--arc)));
+  transition:
+    translate 0.32s cubic-bezier(0.22, 0.94, 0.28, 1.25),
+    rotate 0.32s ease,
+    box-shadow 0.32s,
+    background-color 0.32s;
+  padding: 7px 7px 13px;
   display: flex;
   flex-direction: column;
   text-align: left;
-  border-radius: 22px;
-  transition:
-    transform 0.3s,
-    background 0.3s;
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--paper) 38%, var(--glass));
+}
+.frame-number {
+  position: absolute;
+  top: 12px;
+  left: 13px;
+  z-index: 1;
+  font:
+    500 12px "IBM Plex Mono",
+    monospace;
+  color: white;
+  text-shadow: 0 1px 4px #000;
+}
+.cover::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: linear-gradient(115deg, transparent 25%, #fff3 45%, transparent 60%) 100% 0 / 300% 100%;
+  transition: background-position 0.72s;
+}
+.brand .fold {
+  transition: translate 0.35s cubic-bezier(0.2, 1.5, 0.3, 1);
+}
+.brand:hover .fold {
+  translate: 0 -4px;
+}
+.brand svg {
+  transition: rotate 0.4s cubic-bezier(0.2, 1.6, 0.3, 1);
+}
+.brand:hover svg {
+  rotate: -8deg;
 }
 .project > * {
   pointer-events: none;
@@ -569,8 +610,13 @@ sup {
   transition: transform 0.35s;
 }
 @media (hover: hover) {
-  .project:hover {
-    transform: translateY(-5px);
+  .rail:not(.dragging) .project:hover .cover::after {
+    background-position: 0 0;
+  }
+  .rail:not(.dragging) .project:hover .print {
+    translate: 0 -12px;
+    rotate: calc(-5deg * var(--arc));
+    box-shadow: 0 17px 30px -12px #132c5152;
     background: color-mix(in srgb, var(--glass), var(--active) 35%);
   }
   .project:hover img {
@@ -1285,8 +1331,7 @@ form span:empty {
     grid-auto-columns: 74%;
     margin-right: -5.55%;
     padding-right: 5.5%;
-    padding-top: 16px;
-    padding-bottom: 18px;
+    padding-block: 24px 42px;
     scroll-padding-right: 5.5%;
   }
   .project strong {
@@ -1477,6 +1522,11 @@ form span:empty {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .rail .project .print {
+    transform: none;
+    translate: none;
+    rotate: none;
+  }
   *,
   *::before,
   *::after {
