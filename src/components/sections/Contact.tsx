@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Send } from "lucide-react";
+import Modal from "../shared/Modal";
+import { Check, Copy, Send } from "lucide-react";
 import { siteConfig } from "@/lib/data";
 
 const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
@@ -30,54 +31,106 @@ export default function Contact() {
     }
   }
 
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(siteConfig.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.prompt("Copy my email address", siteConfig.email);
+    }
+  }
+
   return (
-    <section id="contact" className="section">
-      <div className="wrap split">
+    <section id="contact" className="wrap content">
+      <div className="postcard glass">
         <div>
           <h2>
-            Let’s talk<span>.</span>
+            Let’s <em>talk.</em>
           </h2>
-          <p>I’m open to internships and collaborations. Tell me what you’re working on.</p>
-          <a className="link" href={`mailto:${siteConfig.email}`}>
-            {siteConfig.email} <ArrowUpRight size={20} />
-          </a>
+          <p>Open to internships and collaborations.</p>
+          <div className="links">
+            <button
+              className="pill"
+              onClick={() => {
+                setOpen(true);
+                setStatus("ready");
+              }}
+              aria-haspopup="dialog"
+            >
+              Write a message <Send size={16} />
+            </button>
+            <div className="email">
+              <a href={"mailto:" + siteConfig.email}>{siteConfig.email}</a>
+              <button
+                className="icon-btn glass"
+                aria-label={copied ? "Email copied" : "Copy email address"}
+                onClick={copy}
+              >
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+              </button>
+            </div>
+          </div>
         </div>
-        <form
-          onSubmit={submit}
-          onChange={() => {
-            if (status !== "sending") setStatus("ready");
-          }}
-        >
-          <input type="hidden" name="to_name" value={siteConfig.fullName} />
-          <label>
-            Name
-            <input name="from_name" autoComplete="name" required maxLength={100} />
-          </label>
-          <label>
-            Email
-            <input type="email" name="reply_to" autoComplete="email" required maxLength={254} />
-          </label>
-          <label>
-            Message
-            <textarea rows={4} name="message" required maxLength={1800} />
-          </label>
-          <button disabled={status === "sending"} className="pill">
-            {status === "sending"
-              ? "Sending…"
-              : service && template && publicKey
-                ? "Send message"
-                : "Open email app"}
-            <Send size={16} />
-          </button>
-          <span role="status">
-            {status === "sent"
-              ? "Message sent. Thanks for reaching out!"
-              : status === "error"
-                ? "Couldn’t send. Please email me directly."
-                : ""}
-          </span>
-        </form>
+        <div className="stamp-side" aria-hidden="true">
+          <div className="stamp">
+            <span>INDIA</span>
+          </div>
+          <svg viewBox="0 0 120 60" fill="none" stroke="currentColor" strokeWidth="1.5">
+            {[0, 8, 16, 24].map((n) => (
+              <path
+                key={n}
+                transform={"translate(0 " + n + ")"}
+                d="M2 16 Q16 7 34 16 T65 16 T96 16 T127 16"
+              />
+            ))}
+          </svg>
+          <div className="signature">Renish R</div>
+          <small>Punjab, India</small>
+        </div>
       </div>
+      {open && (
+        <Modal close={() => setOpen(false)}>
+          <h2 id="detail-title">Write to Renish</h2>
+          <form
+            onSubmit={submit}
+            onChange={() => {
+              if (status !== "sending") setStatus("ready");
+            }}
+          >
+            <input type="hidden" name="to_name" value={siteConfig.fullName} />
+            <label>
+              Name
+              <input name="from_name" autoComplete="name" required maxLength={100} />
+            </label>
+            <label>
+              Email
+              <input type="email" name="reply_to" autoComplete="email" required maxLength={254} />
+            </label>
+            <label>
+              Message
+              <textarea rows={4} name="message" required maxLength={1800} />
+            </label>
+            <button disabled={status === "sending"} className="pill">
+              {status === "sending"
+                ? "Sending…"
+                : service && template && publicKey
+                  ? "Send message"
+                  : "Open email app"}
+              <Send size={16} />
+            </button>
+            <span role="status">
+              {status === "sent"
+                ? "Message sent. Thanks for reaching out!"
+                : status === "error"
+                  ? "Couldn’t send. Please email me directly."
+                  : ""}
+            </span>
+          </form>
+        </Modal>
+      )}
     </section>
   );
 }

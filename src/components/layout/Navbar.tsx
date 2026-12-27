@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
-const links = ["Home", "Projects", "Skills", "About"];
+const links = ["Home", "Projects", "Activity", "Skills", "About"];
 
 export default function Navbar() {
   const [active, setActive] = useState("home");
@@ -50,7 +50,7 @@ export default function Navbar() {
           </svg>
           Renish R
         </a>
-        <nav id="nav" className={open ? "open" : ""} aria-label="Main">
+        <nav id="nav" className={open ? "glass open" : "glass"} aria-label="Main">
           {links.map((label) => (
             <a
               key={label}
@@ -64,7 +64,7 @@ export default function Navbar() {
         </nav>
         <div className="header-actions">
           <button
-            className="icon-btn theme"
+            className="icon-btn glass theme"
             onClick={toggleTheme}
             aria-label="Toggle light and dark mode"
           >
@@ -78,7 +78,7 @@ export default function Navbar() {
             aria-label={open ? "Close navigation" : "Open navigation"}
             aria-expanded={open}
             aria-controls="nav"
-            className="icon-btn menu"
+            className="icon-btn glass menu"
             onClick={() => setOpen(!open)}
           >
             {open ? <X /> : <Menu />}

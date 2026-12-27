@@ -1,52 +1,53 @@
-import { MapPin } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { GraduationCap, Award, MapPin } from "lucide-react";
 import { education, certificates } from "@/lib/data";
 
 export default function About() {
+  const [courses, setCourses] = useState(false);
+  const entries = courses
+    ? certificates.map((item) => ({ year: item.year, title: item.title, place: item.issuer }))
+    : education.map((item) => ({ year: item.year, title: item.degree, place: item.institution }));
   return (
-    <section id="about" className="section">
-      <div className="wrap split">
-        <div>
-          <h2>
-            About me<span>.</span>
-          </h2>
-          <p>
-            I’m Renish, a computer science student at Lovely Professional University. I like working on
-            both sides of a web app, from the first screen a visitor sees to the API behind it.
-          </p>
-          <p>
-            My projects started with a text adventure in Python. These days I’m exploring how AI can help
-            people read satellite images and spot changes over time.
-          </p>
-          <span className="location">
-            <MapPin size={18} /> Punjab, India
-          </span>
+    <section id="about" className="wrap content about">
+      <div className="bio">
+        <h2>About me</h2>
+        <p>
+          My first Python game had no graphics. You typed a command to walk into a room, pick something
+          up or choose where to go next.
+        </p>
+        <p>
+          Now I’m studying computer science at Lovely Professional University. With TerraVise, I’m
+          exploring a different use for text input. You can ask a question about a satellite image and
+          see what changed on the ground.
+        </p>
+        <span className="location">
+          <MapPin size={16} /> Punjab, India
+        </span>
+      </div>
+      <div className="glass record" id="education">
+        <div className="switch">
+          <button aria-pressed={!courses} onClick={() => setCourses(false)}>
+            <GraduationCap size={17} />
+            Education
+          </button>
+          <button aria-pressed={courses} onClick={() => setCourses(true)}>
+            <Award size={17} />
+            Certifications
+          </button>
         </div>
-        <div className="timeline">
-          <details id="education" open>
-            <summary>Education</summary>
-            {education.map((item) => (
-              <div key={item.id}>
-                <div>
-                  {item.degree}
-                  <small>{item.institution}</small>
-                </div>
-                <time>{item.year}</time>
+        <ol key={String(courses)}>
+          {entries.map(({ year, title, place }) => (
+            <li key={title}>
+              <time>{year}</time>
+              <div>
+                <strong>{title}</strong>
+                <small>{place}</small>
               </div>
-            ))}
-          </details>
-          <details id="achievements">
-            <summary>Certifications</summary>
-            {certificates.map((item) => (
-              <div key={item.title}>
-                <div>
-                  {item.title}
-                  <small>{item.issuer}</small>
-                </div>
-                <time>{item.year}</time>
-              </div>
-            ))}
-          </details>
-        </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

@@ -1,133 +1,194 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, ArrowUpRight, CarFront, CodeXml, Orbit, Search, Sprout } from "lucide-react";
+import { useState, useRef, useEffect, type PointerEvent } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CodeXml, Search, X } from "lucide-react";
 import { FaGithub } from "react-icons/fa6";
 import Image from "next/image";
 import type { Project } from "@/types";
-import { siteConfig } from "@/lib/data";
 import Modal from "../shared/Modal";
 
-function Cover({ project }: { project: Project }) {
-  const Icon =
-    project.slug === "quickrent"
-      ? CarFront
-      : project.slug === "TerraVise"
-        ? Orbit
-        : project.slug === "product-site"
-          ? Sprout
-          : CodeXml;
-  return (
-    <div className="cover" aria-hidden="true">
-      {project.image && <Image src={project.image} alt="" fill unoptimized />}
-      <div>
-        <Icon size={36} strokeWidth={1.9} /> {project.title}
-      </div>
-    </div>
-  );
-}
+function Gallery({ projects, select }: { projects: Project[]; select: (project: Project) => void }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ first: true, last: false });
+  const drag = useRef({ x: 0, left: 0, moved: false });
 
-function Tags({ project }: { project: Project }) {
+  useEffect(() => {
+    const el = rail.current!;
+    function update() {
+      setEdges({ first: el.scrollLeft < 2, last: el.scrollWidth - el.clientWidth - el.scrollLeft < 2 });
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  function step(direction: number) {
+    const el = rail.current!;
+    const [a, b] = el.children;
+    if (!b) return;
+    const stride = b.getBoundingClientRect().left - a.getBoundingClientRect().left;
+    el.scrollTo({ left: stride * (Math.round(el.scrollLeft / stride) + direction) });
+  }
+
+  // Touch uses native momentum. Capture on the original button for mouse
+  // dragging, suppressing a click only after the pointer actually moves.
+  function move(e: PointerEvent<HTMLDivElement>) {
+    const el = e.currentTarget;
+    if (
+      e.pointerType !== "mouse" ||
+      e.buttons !== 1 ||
+      !(e.target as Element).hasPointerCapture(e.pointerId)
+    )
+      return;
+    const delta = drag.current.x - e.clientX;
+    if (!drag.current.moved && Math.abs(delta) < 5) return;
+    drag.current.moved = true;
+    el.classList.add("dragging");
+    el.scrollLeft = drag.current.left + delta;
+  }
+
   return (
-    <div className="tags">
-      {project.tech.map((t) => (
-        <span key={t}>{t}</span>
-      ))}
-    </div>
+    <>
+      <div className="paging">
+        <button
+          className="glass icon-btn"
+          aria-label="Previous project"
+          disabled={edges.first}
+          onClick={() => step(-1)}
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <button
+          className="glass icon-btn"
+          aria-label="Next project"
+          disabled={edges.last}
+          onClick={() => step(1)}
+        >
+          <ArrowRight size={18} />
+        </button>
+      </div>
+      <div
+        ref={rail}
+        className="rail"
+        role="region"
+        aria-label="Projects"
+        aria-roledescription="carousel"
+        onPointerDown={(e) => {
+          drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false };
+          if (e.pointerType === "mouse" && e.button === 0)
+            (e.target as Element).setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={move}
+        onLostPointerCapture={(e) => e.currentTarget.classList.remove("dragging")}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            const index = Array.from(e.currentTarget.children).indexOf(e.target as HTMLElement);
+            (
+              e.currentTarget.children[index + (e.key === "ArrowRight" ? 1 : -1)] as HTMLElement
+            )?.focus();
+          }
+        }}
+      >
+        {projects.map((p, i) => (
+          <button
+            key={p.slug}
+            className="glass project"
+            aria-haspopup="dialog"
+            aria-label={p.title + ", " + (i + 1) + " of " + projects.length}
+            onClick={(e) => {
+              if (!drag.current.moved || !e.detail) select(p);
+            }}
+          >
+            <span className="cover">
+              {p.image ? (
+                <Image src={p.image} alt="" unoptimized fill draggable={false} />
+              ) : (
+                <CodeXml size={36} />
+              )}
+              <span className="expand">
+                <ArrowUpRight size={17} />
+              </span>
+            </span>
+            <strong>{p.title}</strong>
+            <small>{p.tech.join("  ·  ") || p.slug}</small>
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
 export default function Projects({ projects, synced }: { projects: Project[]; synced: boolean }) {
   const [selected, select] = useState<Project>();
-  const [all, setAll] = useState(false);
+  const [search, setSearch] = useState(false);
   const [query, setQuery] = useState("");
-  const visible = all
-    ? projects.filter((p) =>
-        [p.title, p.slug, ...p.tech].join(" ").toLowerCase().includes(query.trim().toLowerCase()),
-      )
-    : projects.slice(0, 3);
+  const visible = projects.filter((p) =>
+    [p.title, p.slug, ...p.tech].join(" ").toLowerCase().includes(query.toLowerCase().trim()),
+  );
+  function toggle() {
+    setSearch(!search);
+    setQuery("");
+  }
 
   return (
-    <section id="projects" className="section">
-      <div className="wrap">
-        <div className="section-title">
-          <h2>
-            {all ? "All projects" : "Selected projects"}
-            <span>.</span>
-          </h2>
-          {projects.length > 3 && (
-            <button
-              className="link"
-              onClick={() => {
-                setAll(!all);
-                setQuery("");
-              }}
-              aria-expanded={all}
-            >
-              {all ? "Show selected" : "View all projects"} <ArrowRight size={18} />
-            </button>
-          )}
-        </div>
-        {all && (
-          <label className="search">
-            <Search size={18} />
-            <input
-              type="search"
-              aria-label="Search projects or technologies"
-              placeholder="Search projects or technologies"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <span aria-live="polite">
-              {visible.length} of {projects.length}
-            </span>
-          </label>
-        )}
-        <div className="cards">
-          {visible.map((project) => (
-            <article key={project.slug} className="card">
-              <Cover project={project} />
-              <div className="card-body">
-                <h3>
-                  <button onClick={() => select(project)} aria-haspopup="dialog">
-                    {project.title}
-                    <ArrowUpRight size={23} />
-                  </button>
-                </h3>
-                {project.description && <p>{project.description}</p>}
-                <Tags project={project} />
-              </div>
-            </article>
-          ))}
-        </div>
-        {!visible.length && (
-          <p>
-            {query
-              ? "No matching projects. Try another name or technology."
-              : "No public projects available."}
-          </p>
-        )}
-        <div className="feed">
-          <FaGithub size={18} />
-          <a href={siteConfig.github} target="_blank" rel="noreferrer">
-            ren-ishh <ArrowUpRight size={14} />
-          </a>
-          <span>{synced ? "Updated hourly from GitHub" : "Saved projects · GitHub unavailable"}</span>
-        </div>
-      </div>
+    <section id="projects" className="wrap projects">
+      <h2>
+        Projects<sup>{visible.length}</sup>
+      </h2>
+      <button
+        className="glass icon-btn find"
+        aria-expanded={search}
+        aria-label={search ? "Close search" : "Search projects"}
+        onClick={toggle}
+      >
+        {search ? <X size={17} /> : <Search size={17} />}
+      </button>
+      {search && (
+        <label className="glass search">
+          <Search size={16} />{" "}
+          <input
+            type="search"
+            aria-label="Project or technology"
+            placeholder="Project or technology"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Escape") toggle();
+            }}
+          />
+        </label>
+      )}
+      {visible.length ? (
+        <Gallery key={query} projects={visible} select={select} />
+      ) : (
+        <p className="empty" role="status">
+          {query ? "No matches. Try another name or technology." : "No public projects available."}
+        </p>
+      )}
+      {!synced && <small className="empty">Showing saved projects while GitHub is unavailable.</small>}
       {selected && (
         <Modal close={() => select(undefined)}>
-          <span className="eyebrow">Project details</span>
+          {selected.image && (
+            <div className="detail-image">
+              <Image src={selected.image} alt="" unoptimized fill />
+            </div>
+          )}
           <h2 id="detail-title">{selected.title}</h2>
-          <Tags project={selected} />
-          <p>{selected.description || selected.slug}</p>
+          <small>{selected.tech.join(" · ")}</small>
+          {selected.description && <p>{selected.description}</p>}
           <div className="links">
             <a className="pill" href={selected.github} target="_blank" rel="noreferrer">
-              <FaGithub size={18} /> View code
+              <FaGithub size={17} /> View code
             </a>
             {selected.live && (
               <a className="link" href={selected.live} target="_blank" rel="noreferrer">
-                Live site <ArrowUpRight size={18} />
+                Live site <ArrowUpRight size={17} />
               </a>
             )}
           </div>

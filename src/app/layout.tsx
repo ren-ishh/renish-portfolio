@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/caveat";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";

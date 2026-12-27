@@ -9,11 +9,9 @@ const groups = [
 
 export default function Skills() {
   return (
-    <section id="skills" className="section">
+    <section id="skills" className="content">
       <div className="wrap">
-        <h2>
-          Skills & tools<span>.</span>
-        </h2>
+        <h2>Skills & tools</h2>
         <div className="toolkit">
           {groups.map(({ Icon, title, tools }) => (
             <div key={title}>
