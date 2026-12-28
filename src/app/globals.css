@@ -15,16 +15,17 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --paper: #0d1728;
-  --ink: #f7faff;
-  --muted: #c2d1e4;
-  --accent: #97c0ff;
-  --glass: #16264070;
-  --shine: #c9deff38;
-  --line: #a7c9ff30;
-  --active: #40587dcd;
-  --sky: #1b2b49;
-  --shadow: 0 8px 28px -10px #0006;
+  --paper: #090b0e;
+  --ink: #fafbf9;
+  --muted: #dde1e5;
+  --accent: #b9d8ed;
+  --glass: rgb(23 27 32 / 38%);
+  --shine: #ffffff36;
+  --line: #ffffff24;
+  --active: rgb(231 245 255 / 16%);
+  --sky: #101317;
+  --blur: 7px;
+  --shadow: 0 12px 32px -18px #0009;
   color-scheme: dark;
 }
 html {
@@ -48,9 +49,71 @@ body::after {
   opacity: 0.1;
   mask-image: linear-gradient(transparent 25%, black);
 }
+/* One full-bleed night exposure behind the glass. */
+[data-theme="dark"] body::before,
+[data-theme="dark"] .landscape,
+[data-theme="dark"] .postcard::before,
+[data-theme="dark"] .bio::before {
+  display: none;
+}
 [data-theme="dark"] body::after {
-  background-image: url("/night.webp");
-  opacity: 0.18;
+  inset: 0 -22% -13% 0;
+  background: url("/night.webp") 15% 37% / cover no-repeat;
+  mask-image: none;
+  opacity: 1;
+  filter: saturate(0.17) brightness(0.48);
+}
+[data-theme="dark"] :is(.glass, .hero-actions .socials a, .tags span, dialog) {
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+}
+[data-theme="dark"] :is(.toolkit, .print, .filter-hint) {
+  background: var(--glass);
+}
+[data-theme="dark"] .brand .fold {
+  fill: #829bad;
+}
+[data-theme="dark"] .intro p {
+  color: #f1f4f7;
+}
+[data-theme="dark"] .intro, [data-theme="dark"] h2 {
+  text-shadow: 0 1px 8px #0006;
+}
+[data-theme="dark"] dialog {
+  background: #111418b8;
+}
+[data-theme="dark"] dialog::backdrop {
+  background: #05060965;
+}
+[data-theme="dark"] header {
+  background: transparent;
+}
+[data-theme="dark"] header.scrolled {
+  background-color: #090b0e77;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+@media (max-width:760px) {
+  [data-theme="dark"] body::after {
+    inset: 0;
+    background-position: 34% center;
+    filter: saturate(0.17) brightness(0.42);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="dark"] body::after {
+    animation: night-drift 48s alternate infinite ease-in-out;
+    transform-origin: 60% 47%;
+  }
+  @keyframes night-drift {
+    to { transform: scale(1.042); }
+  }
+  .landscape::before {
+    animation: alpine-drift 36s alternate infinite ease-in-out;
+  }
+  @keyframes alpine-drift {
+    to { translate: -0.8% 8px; }
+  }
 }
 body::before {
   content: "";
@@ -305,11 +368,6 @@ main {
     linear-gradient(90deg, var(--paper), transparent 60%),
     linear-gradient(transparent 44%, color-mix(in srgb, var(--sky) 55%, transparent) 75%, transparent);
   opacity: 0.44;
-}
-[data-theme="dark"] .landscape::before {
-  background-image: url("/night.webp");
-  filter: saturate(0.84);
-  top: 12%;
 }
 .hero {
   position: relative;
@@ -749,16 +807,16 @@ sup {
   --tile: #143678;
 }
 [data-theme="dark"] [data-level="1"] {
-  --tile: #2b54ac;
+  --tile: #476278;
 }
 [data-theme="dark"] [data-level="2"] {
-  --tile: #397bf1;
+  --tile: #6d96b6;
 }
 [data-theme="dark"] [data-level="3"] {
-  --tile: #69adff;
+  --tile: #a4cce3;
 }
 [data-theme="dark"] [data-level="4"] {
-  --tile: #b6d9ff;
+  --tile: #e2f6ff;
 }
 .calendar button {
   aspect-ratio: 1;
@@ -840,7 +898,7 @@ sup {
   bottom: 4px;
 }
 [data-theme="dark"] .toolkit svg {
-  filter: brightness(1.32);
+  filter: brightness(1.42) saturate(0.8);
 }
 .extra-tools {
   margin-top: 10px;
@@ -1028,9 +1086,6 @@ sup {
   background: url(/alpine.webp) center 45% / cover;
   mask-image: linear-gradient(210deg, black, transparent 51%);
   opacity: 0.6;
-}
-[data-theme="dark"] .bio::before {
-  background-image: url(/night.webp);
 }
 .identity {
   display: flex;
@@ -1277,9 +1332,6 @@ details[open] .credential > svg {
   background: url("/alpine.webp") center 45% / cover;
   mask-image: linear-gradient(100deg, transparent 10%, #0007);
   opacity: 0.62;
-}
-[data-theme="dark"] .postcard::before {
-  background-image: url("/night.webp");
 }
 .postcard h2 {
   font-size: clamp(45px, 5.4vw, 80px);
@@ -1573,12 +1625,6 @@ form span:empty {
       linear-gradient(to right, transparent 36%, black 52%),
       linear-gradient(to bottom, transparent, black 23%, black 36%, transparent 54%);
   }
-  [data-theme="dark"] .landscape::before {
-    top: calc(165px - min(55vw, 264px));
-    mask-image:
-      linear-gradient(to right, transparent 36%, black 54%),
-      linear-gradient(to bottom, transparent 30%, black 48%, transparent 65%);
-  }
   .landscape::after {
     background: linear-gradient(transparent 30%, var(--paper) 40%, transparent 75%);
     opacity: 0.86;
@@ -1851,4 +1897,8 @@ form span:empty {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media (min-width: 761px) and (max-width: 1010px) {
+  nav a { padding-inline: 7px; }
 }

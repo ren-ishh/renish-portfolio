@@ -1,9 +1,9 @@
 import { ArrowDown } from "lucide-react";
 import Image from "next/image";
 import { Socials } from "../layout/Footer";
-import Terminal from "../terminal/Terminal";
+import Terminal, { type TerminalData } from "../terminal/Terminal";
 
-export default function Hero() {
+export default function Hero(data: TerminalData) {
   return (
     <section id="home">
       <div className="landscape" aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function Hero() {
             <Socials />
           </div>
         </div>
-        <Terminal />
+        <Terminal {...data} />
       </div>
     </section>
   );

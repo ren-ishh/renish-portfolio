@@ -129,11 +129,7 @@ export default function About() {
           </p>
           <button
             className="link"
-            onClick={() => {
-              const field = document.getElementById("command");
-              field?.focus({ preventScroll: true });
-              field?.scrollIntoView({ block: "center" });
-            }}
+            onClick={() => window.dispatchEvent(new CustomEvent("portfolio:launch", { detail: null }))}
           >
             Try my terminal <span>Ctrl / ⌘ K</span>
           </button>

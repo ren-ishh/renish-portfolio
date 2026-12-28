@@ -8,9 +8,20 @@ Use Node.js 22.6 or later. Run `npm ci`, then `npm run dev`. Run `npm test`, `np
 
 ## Interactive terminal
 
-Press Ctrl/⌘ K to focus the terminal. Enter `help` for clickable commands, Tab to finish a unique prefix, ↑ and ↓ to recall earlier commands, or Escape to return to the landscape. Try `whoami`, `cd projects`, `theme` or `shuffle`. Commands only control the page. History stays in memory and no input is executed as code.
+Press Ctrl/⌘ K to focus the prompt. Enter `help` or expand the window for clickable examples. Tab completes unique prefixes, including project slugs. The arrow keys recall commands in this tab. Nothing typed is executed as shell code.
 
-The wireframe mountains use a generated height field drawn with Canvas 2D. The animation pauses offscreen, in a hidden tab or when the visitor prefers reduced motion.
+- `ls`, `find python` and `open TerraVise` explore the same repository feed as the project cards.
+- `git log` displays the last five portfolio commits. `git log quickrent` reads the selected public repository from GitHub on demand. The request uses only a known slug. A link to GitHub remains available if the request fails.
+- `stats` shows the most recent 28 days of contributions. Select any bar to read its count.
+- `cd projects`, `whoami`, `theme` and `shuffle` work from the prompt or help window.
+
+## Lab
+
+The Lab section and terminal launch the same interactive tools. Use the Terminal button or Ctrl/⌘ K to return.
+
+- `game` launches Peak Run and `glide` launches the flight game. Use the screen, controller buttons, ↑ or A to jump or climb. P toggles pause. Escape pauses a running round and exits from the paused screen. Each mode saves its own best score locally.
+- `terrain` adjusts the wireframe landscape. The height field uses Canvas 2D. Animation pauses when the tab is hidden, the canvas is offscreen or the visitor prefers reduced motion.
+- `audio` shows a silent demonstration until the visitor chooses an audio file. Web Audio analyzes it locally. The app never requests microphone access or uploads audio.
 
 ## Projects
 

@@ -33,10 +33,12 @@ function landscape(seed: number) {
   });
 }
 
-export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
+export function mountTerrain(canvas: HTMLCanvasElement, seed: number, elevation = 1, speed = 1) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const mesh = landscape(seed);
+  const root = document.documentElement;
+  let night = root.dataset.theme === "dark";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false;
   let frame = 0;
@@ -71,8 +73,11 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
   const points = new Float32Array(columns + 1);
 
   function render(c: CanvasRenderingContext2D) {
-    c.fillStyle = sky;
-    c.fillRect(0, 0, width, height);
+    if (night) c.clearRect(0, 0, width, height);
+    else {
+      c.fillStyle = sky;
+      c.fillRect(0, 0, width, height);
+    }
     c.fillStyle = "#fff";
     for (let i = 1; i < 96; i++) {
       c.globalAlpha = 0.52 + 0.35 * Math.sin(i * 40 + time * 1.4);
@@ -85,12 +90,21 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
       }
     }
     c.globalAlpha = 1;
-    c.fillStyle = halo;
-    c.fillRect(0, 0, width, height);
-    c.fillStyle = sun;
+    if (!night) {
+      c.fillStyle = halo;
+      c.fillRect(0, 0, width, height);
+    }
+    c.fillStyle = night ? "#fffcec" : sun;
     c.beginPath();
     c.arc(sunX, 67, 25, 0, Math.PI * 2);
     c.fill();
+    if (night) {
+      c.globalCompositeOperation = "destination-out";
+      c.beginPath();
+      c.arc(sunX + 10, 59, 23, 0, Math.PI * 2);
+      c.fill();
+      c.globalCompositeOperation = "source-over";
+    }
 
     let lastX = 0;
     let lastStep = 0;
@@ -99,15 +113,15 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
       const step = (width + 85 + z * 155) / columns;
       const start = (width - step * columns) * 0.5 + (pan * 42 + 9 * Math.sin(time * 0.35)) * (z - 0.24);
       for (let i = 0; i <= columns; i++) {
-        points[i] = 117 + z * 100 - mesh[j][i] + 3 * Math.sin(i * 0.21 + z * 14 + time) * z;
+        points[i] = 117 + z * 100 - mesh[j][i] * elevation + 3 * Math.sin(i * 0.21 + z * 14 + time) * z;
       }
       c.beginPath();
       c.moveTo(start, height + 50);
       for (let i = 0; i <= columns; i++) c.lineTo(start + i * step, points[i]);
       c.lineTo(start + columns * step, height + 50);
-      c.fillStyle = fill;
+      c.fillStyle = night ? "#11161a" : fill;
       c.fill();
-      c.strokeStyle = line;
+      c.strokeStyle = night ? `rgba(195,226,242,${1 - z * 0.73})` : line;
       c.lineWidth = j % 4 === 0 ? 1.1 : 0.7;
       c.stroke();
       // Connect adjacent profiles with finer lines along the slope.
@@ -127,6 +141,7 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
       lastX = start;
       lastStep = step;
     }
+    if (night) return;
     c.fillStyle = fade;
     c.fillRect(0, 163, width, height - 163);
   }
@@ -135,7 +150,7 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
   ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
   function animate(now: number) {
     if (now - last >= 32) {
-      time += Math.min((now - last) / 1000, 0.06);
+      time += Math.min((now - last) / 1000, 0.06) * speed;
       last = now;
       pan += (target - pan) * 0.12;
       render(ctx!);
@@ -145,8 +160,13 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
   function refresh() {
     cancelAnimationFrame(frame);
     render(ctx!);
-    if (visible && !reduced.matches && !document.hidden) frame = requestAnimationFrame(animate);
+    if (visible && speed > 0 && !reduced.matches && !document.hidden) frame = requestAnimationFrame(animate);
   }
+  const theme = new MutationObserver(() => {
+    night = root.dataset.theme === "dark";
+    refresh();
+  });
+  theme.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     refresh();
@@ -166,6 +186,7 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number) {
   return () => {
     cancelAnimationFrame(frame);
     observer.disconnect();
+    theme.disconnect();
     canvas.removeEventListener("pointermove", move);
     canvas.removeEventListener("pointerleave", reset);
     document.removeEventListener("visibilitychange", refresh);

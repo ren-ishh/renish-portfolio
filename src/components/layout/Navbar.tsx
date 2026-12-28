@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
-const links = ["Home", "Skills", "Projects", "Activity", "About"];
+const links = ["Home", "Skills", "Projects", "Lab", "Activity", "About"];
 
 export default function Navbar() {
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
   const nav = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export default function Navbar() {
   useEffect(() => {
     const sections = document.querySelectorAll<HTMLElement>("main > section");
     function update() {
+      header.current?.classList.toggle("scrolled", window.scrollY > 45);
       let current = "home";
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= window.innerHeight * 0.35) current = section.id;
@@ -66,7 +68,7 @@ export default function Navbar() {
   }
 
   return (
-    <header
+    <header ref={header}
       onKeyDown={(e) => {
         if (e.key === "Escape") setOpen(false);
       }}

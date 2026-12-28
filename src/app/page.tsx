@@ -1,3 +1,4 @@
+import Lab from "@/components/sections/Lab";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Activity from "@/components/sections/Activity";
@@ -12,8 +13,9 @@ export default async function Home() {
   const [feed, days] = await Promise.all([getGitHubProjects(), getContributions()]);
   return (
     <>
-      <Hero />
+      <Hero {...feed} days={days} />
       <Projects {...feed} />
+      <Lab />
       <Activity days={days} />
       <About />
       <Contact />

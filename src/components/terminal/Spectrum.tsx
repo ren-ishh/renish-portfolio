@@ -1,0 +1,95 @@
+import { useEffect, useRef, useState } from "react";
+import { FolderOpen } from "lucide-react";
+import styles from "./terminal.module.css";
+
+// Files stay in this tab. The idle pattern is silent and never requests microphone access.
+export default function Spectrum() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const player = useRef<HTMLAudioElement>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const engine = useRef<{ context: AudioContext; analyser: AnalyserNode } | null>(null);
+  const [label, setLabel] = useState("");
+  const [fault, setFault] = useState(false);
+
+  useEffect(() => {
+    const audio = player.current!;
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) return;
+    const bins = new Uint8Array(512);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let last = -100;
+    let visible = true;
+    function paint(time: number) {
+      const analyser = engine.current?.analyser;
+      if (time - last > (reduced.matches ? 180 : 32)) {
+        last = time;
+        const t = reduced.matches ? 0 : time / 1000;
+        if (analyser) analyser.getByteFrequencyData(bins);
+        ctx!.clearRect(0, 0, 600, 210);
+        for (let i = 0; i < 75; i++) {
+          const k = Math.round(Math.pow(510, i / 75));
+          const amplitude = analyser ? bins[k] / 255 :
+            Math.abs(Math.sin(.16*i+t) * Math.cos(.07*i-t*1.6)) * .76;
+          const height = Math.max(3, amplitude * 184);
+          ctx!.fillStyle = i % 6 === 0 ? "#eaeff9" : "#83dcc8";
+          ctx!.fillRect(2+i*8, 104-height/2, 5, height);
+        }
+      }
+      if (visible && !document.hidden) frame = requestAnimationFrame(paint);
+    }
+    function refresh() {
+      cancelAnimationFrame(frame);
+      if (!visible || document.hidden) audio.pause();
+      else frame = requestAnimationFrame(paint);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      refresh();
+    });
+    observer.observe(audio);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      audio.pause();
+      if (audio.src) URL.revokeObjectURL(audio.src);
+      void engine.current?.context.close();
+      engine.current = null;
+    };
+  }, []);
+
+  async function select(track: File) {
+    const audio = player.current!;
+    setFault(false);
+    try {
+      if (!engine.current) {
+        const context = new AudioContext();
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 1024;
+        context.createMediaElementSource(audio).connect(analyser).connect(context.destination);
+        engine.current = { context, analyser };
+      }
+      if (audio.src) URL.revokeObjectURL(audio.src);
+      audio.src = URL.createObjectURL(track);
+      setLabel(track.name);
+      await engine.current.context.resume();
+      await audio.play();
+    } catch {
+      setFault(true);
+    }
+  }
+  return (
+    <div className={styles.instrument}>
+      <canvas width={600} height={210} ref={canvas} aria-label="Audio frequency spectrum" />
+      <div className={styles.file}>
+        <input ref={file} type="file" accept="audio/*" aria-label="Local audio file" hidden
+          onChange={e => { const chosen = e.target.files?.[0]; if (chosen) void select(chosen); e.target.value=""; }} />
+        <button onClick={() => file.current?.click()}><FolderOpen size={15}/> Choose audio</button>
+        <span role="status">{fault ? "Try a different audio file" : label || "Silent demo · Local files only"}</span>
+      </div>
+      <audio ref={player} controls aria-label="Local audio playback" onError={()=>setFault(true)} />
+    </div>
+  );
+}
