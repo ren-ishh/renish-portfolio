@@ -102,6 +102,18 @@ export default function Navbar() {
           </a>
         </nav>
         <div className="header-actions">
+          <a href="#contact" className="pill talk" onClick={() => setOpen(false)}>
+            Let’s talk <ArrowUpRight size={18} />
+          </a>
+          <button
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            aria-controls="nav"
+            className="icon-btn glass menu"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
           <button
             className="theme"
             onClick={toggleTheme}
@@ -123,18 +135,6 @@ export default function Navbar() {
                   d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2" />
               </svg>
             </span>
-          </button>
-          <a href="#contact" className="pill talk" onClick={() => setOpen(false)}>
-            Let’s talk <ArrowUpRight size={18} />
-          </a>
-          <button
-            aria-label={open ? "Close navigation" : "Open navigation"}
-            aria-expanded={open}
-            aria-controls="nav"
-            className="icon-btn glass menu"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X /> : <Menu />}
           </button>
         </div>
       </div>
