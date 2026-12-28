@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { CornerDownLeft, Maximize2, Shuffle, SquareTerminal, X } from "lucide-react";
+import { CornerDownLeft, Download, Maximize2, Shuffle, SquareTerminal, X } from "lucide-react";
 import { FaPython, FaReact } from "react-icons/fa6";
 import { mountTerrain } from "./terrain";
 import { parseCommand, complete, sections, modes, type Mode } from "./commands";
@@ -18,9 +18,27 @@ function Terrain({ seed, edit }: { seed: number; edit: boolean }) {
   const [height, setHeight] = useState(100);
   const [speed, setSpeed] = useState(100);
   useEffect(() => mountTerrain(canvas.current!, seed, height / 100, speed / 100), [seed, height, speed]);
+  function saveTerrain() {
+    const source = canvas.current!;
+    const frame = document.createElement("canvas");
+    frame.width = source.width;
+    frame.height = source.height;
+    const ctx = frame.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#11161a";
+    ctx.fillRect(0, 0, frame.width, frame.height);
+    ctx.drawImage(source, 0, 0);
+    const link = document.createElement("a");
+    link.download = "terrain-" + seed + ".png";
+    link.href = frame.toDataURL("image/png");
+    link.click();
+  }
+
   return <>
     <div className={styles.stage}>
       <canvas ref={canvas} width={1120} height={408} aria-label="Animated wireframe mountains" role="img" />
+      {edit && <button className={styles.save} title="Save terrain as PNG" aria-label="Save terrain as PNG"
+        onClick={saveTerrain}><Download size={16}/></button>}
     </div>
     {edit && <div className={styles.sliders}>
       <label>Height <input type="range" min="25" max="118" value={height}
