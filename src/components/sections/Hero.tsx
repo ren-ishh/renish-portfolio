@@ -44,7 +44,7 @@ export default function Hero(data: TerminalData) {
             <a href="#about" className="portrait" aria-label="About Renish">
               <Image src="/renish.webp" alt="Renish R" width={56} height={56} unoptimized priority />
               <svg
-                className="rays"
+                className="profile-rays"
                 viewBox="0 0 36 32"
                 fill="none"
                 stroke="currentColor"
@@ -52,7 +52,7 @@ export default function Hero(data: TerminalData) {
                 strokeWidth="3"
                 aria-hidden="true"
               >
-                <path d="M16 18 6 9M26 13 23 3M12 27 2 25" />
+                <path d="M16 18 6 9M26 13 23 3M12 27 2 25" pathLength="1" />
               </svg>
               <span className="status" title="Open to internships" />
             </a>
@@ -61,10 +61,10 @@ export default function Hero(data: TerminalData) {
             </span>
           </div>
           <h1>
-            Software
+            <span className="heading-ink">Software</span>
             <br />
             <em>
-              Developer<span>.</span>
+              <span className="heading-ink heading-script">Developer<span>.</span></span>
               <svg className="swoosh" viewBox="0 0 280 24" fill="none" aria-hidden="true">
                 <path
                   d="M3 20C65 6 196 -3 276 10C217 8 137 10 106 17"
