@@ -97,6 +97,9 @@ export default function Navbar() {
               {label}
             </a>
           ))}
+          <a className="menu-contact" href="#contact" onClick={() => setOpen(false)}>
+            Let’s talk <ArrowUpRight size={18} />
+          </a>
         </nav>
         <div className="header-actions">
           <button
