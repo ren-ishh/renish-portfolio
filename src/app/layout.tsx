@@ -1,3 +1,4 @@
+import { Monogram, Rocket } from "@/components/layout/Marks";
 import type { Metadata } from "next";
 import "@fontsource-variable/inter-tight";
 import "@fontsource-variable/caveat";
@@ -23,13 +24,26 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}`,
+            __html: `try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}
+              try {
+                if (!location.hash && !sessionStorage.getItem('renish:intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                  sessionStorage.setItem('renish:intro','1')
+                  document.documentElement.dataset.intro = 'true'
+                  setTimeout(() => delete document.documentElement.dataset.intro, 1600)
+                }
+              } catch {}`,
           }}
         />
+        <div className="launch" aria-hidden="true">
+          <Monogram />
+          <svg viewBox="380 4 145 108" fill="none" width="30" height="23">
+            <Rocket mini />
+          </svg>
+        </div>
         <a className="skip" href="#main">
           Skip to content
         </a>

@@ -149,10 +149,11 @@ export function mountTerrain(canvas: HTMLCanvasElement, seed: number, elevation 
   // The logical dimensions stay constant at every screen size.
   ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
   function animate(now: number) {
-    if (now - last >= 32) {
-      time += Math.min((now - last) / 1000, 0.06) * speed;
+    if (now - last >= 15) {
+      const dt = Math.min((now - last) / 1000, 0.06);
+      time += dt * speed;
       last = now;
-      pan += (target - pan) * 0.12;
+      pan += (target - pan) * (1 - Math.exp(-4 * dt));
       render(ctx!);
     }
     frame = requestAnimationFrame(animate);

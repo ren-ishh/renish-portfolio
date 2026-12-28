@@ -1,5 +1,6 @@
 "use client";
 
+import { Monogram } from "./Marks";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 
@@ -44,14 +45,6 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", update);
   }, []);
 
-  useEffect(() => {
-    // Decode the other background before the first switch without competing with the hero.
-    const image = new Image();
-    image.fetchPriority = "low";
-    image.src = document.documentElement.dataset.theme === "dark" ? "/alpine.webp" : "/night.webp";
-    void image.decode().catch(() => {});
-  }, []);
-
   function applyTheme() {
     const root = document.documentElement;
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
@@ -78,14 +71,7 @@ export default function Navbar() {
     >
       <div className="wrap header-inner">
         <a className="brand" href="#home" onClick={() => setOpen(false)}>
-          <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
-            <path
-              fill="currentColor"
-              d="M3 11 11 3h14a12 12 0 0 1 3 23.6L38 37H26L12 20h13a4.5 4.5 0 0 0 0-9Z"
-            />
-            <path fill="#1547bc" d="m12 20 6.7 8.15L12 37H3Z" />
-            <path className="fold" fill="var(--accent)" d="m3 17 9-6v18l-9 8Z" />
-          </svg>
+          <Monogram />
           Renish R
         </a>
         <nav ref={nav} id="nav" className={open ? "glass open" : "glass"} aria-label="Main">

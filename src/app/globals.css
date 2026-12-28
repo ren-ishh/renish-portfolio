@@ -9,7 +9,6 @@
   --shine: #ffffffbf;
   --line: #6b8aaf35;
   --active: #ffffffe6;
-  --sky: #c5def4;
   --blur: 12px;
   --shadow: 0 8px 24px -10px #355b8d29, 0 1px 3px #355b8d0d;
   color-scheme: light;
@@ -23,7 +22,6 @@
   --shine: #ffffff36;
   --line: #ffffff24;
   --active: rgb(231 245 255 / 16%);
-  --sky: #101317;
   --blur: 7px;
   --shadow: 0 12px 32px -18px #0009;
   color-scheme: dark;
@@ -40,26 +38,17 @@ body {
     450 16px/1.5 "Inter Tight Variable",
     sans-serif;
 }
+/* Keep the ridge and the drift in register across both themes. */
 body::after {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: 0 -22% -13% 0;
   z-index: -1;
-  background: url("/alpine.webp") center / cover no-repeat;
-  opacity: 0.1;
-  mask-image: linear-gradient(transparent 25%, black);
-}
-/* One full-bleed night exposure behind the glass. */
-[data-theme="dark"] body::before,
-[data-theme="dark"] .landscape,
-[data-theme="dark"] .postcard::before,
-[data-theme="dark"] .bio::before {
-  display: none;
+  background: url("/night.webp") 15% 37% / cover no-repeat;
+  opacity: 0.3;
+  filter: saturate(0.26) contrast(1.12);
 }
 [data-theme="dark"] body::after {
-  inset: 0 -22% -13% 0;
-  background: url("/night.webp") 15% 37% / cover no-repeat;
-  mask-image: none;
   opacity: 1;
   filter: saturate(0.17) brightness(0.48);
 }
@@ -86,35 +75,22 @@ body::after {
   background: #05060965;
 }
 @media (max-width:760px) {
-  [data-theme="dark"] body::after {
+  body::after {
     inset: 0;
     background-position: 34% center;
+  }
+  [data-theme="dark"] body::after {
     filter: saturate(0.17) brightness(0.42);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-theme="dark"] body::after {
+  body::after {
     animation: night-drift 48s alternate infinite ease-in-out;
     transform-origin: 60% 47%;
   }
   @keyframes night-drift {
     to { transform: scale(1.042); }
   }
-  .landscape::before {
-    animation: alpine-drift 36s alternate infinite ease-in-out;
-  }
-  @keyframes alpine-drift {
-    to { translate: -0.8% 8px; }
-  }
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background:
-    radial-gradient(ellipse at 10% 60%, var(--sky), transparent 63%),
-    radial-gradient(ellipse at 87% 45%, var(--sky), transparent 55%);
 }
 button,
 summary {
@@ -336,40 +312,40 @@ main {
 .projects {
   position: relative;
 }
-.landscape {
+.flight {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: clamp(830px, 76vw, 1170px);
-  z-index: -1;
-  overflow: hidden;
+  bottom: 6%;
+  right: 18%;
+  width: min(26%, 290px);
   pointer-events: none;
-  background: linear-gradient(168deg, var(--sky) 8%, var(--paper) 53%, transparent 85%);
-  mask-image: linear-gradient(black 70%, transparent);
+  overflow: visible;
+  color: #244365bf;
 }
-.landscape::before {
-  content: "";
-  position: absolute;
-  width: max(100%, 1160px);
-  aspect-ratio: 2400/1607;
-  left: 18%;
-  top: clamp(220px, 17.5vw, 268px);
-  background: url("/alpine.webp") center / cover no-repeat;
-  filter: saturate(1.32);
-  mask-image:
-    linear-gradient(to right, transparent 14%, #0002 27%, black 46%),
-    linear-gradient(to bottom, transparent, black 16%, black 55%, transparent 88%);
-  mask-composite: intersect;
+[data-theme="dark"] .flight {
+  color: #fff9;
 }
-.landscape::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--paper), transparent 60%),
-    linear-gradient(transparent 44%, color-mix(in srgb, var(--sky) 55%, transparent) 75%, transparent);
-  opacity: 0.44;
+.plane {
+  filter: drop-shadow(0 9px 7px #1d498829);
+  transform-origin: 78% 20%;
+  animation: glide 7s ease-in-out infinite;
+}
+.trail {
+  animation: draw 17s linear infinite;
+  mask-image: linear-gradient(to right, transparent, #000 40%);
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: -252;
+  }
+}
+@keyframes glide {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate(8px, -9px) rotate(3deg);
+  }
 }
 .hero {
   position: relative;
@@ -1080,15 +1056,6 @@ sup {
   isolation: isolate;
   align-self: stretch;
 }
-.bio::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url(/alpine.webp) center 45% / cover;
-  mask-image: linear-gradient(210deg, black, transparent 51%);
-  opacity: 0.6;
-}
 .identity {
   display: flex;
   align-items: center;
@@ -1326,15 +1293,6 @@ details[open] .credential > svg {
   overflow: hidden;
   padding: clamp(32px, 4vw, 56px);
 }
-.postcard::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("/alpine.webp") center 45% / cover;
-  mask-image: linear-gradient(100deg, transparent 10%, #0007);
-  opacity: 0.62;
-}
 .postcard h2 {
   font-size: clamp(45px, 5.4vw, 80px);
   gap: 0.2em;
@@ -1507,10 +1465,6 @@ form span:empty {
   nav a {
     padding-inline: 12px;
   }
-  .landscape::before {
-    left: 12%;
-    width: 1140px;
-  }
   .rail {
     --gap: 14px;
     --count: 3;
@@ -1551,11 +1505,6 @@ form span:empty {
     height: 38px;
     padding: 0 14px;
     gap: 6px;
-  }
-  .landscape::before {
-    left: 11%;
-    width: 960px;
-    top: 242px;
   }
   .intro {
     width: 53%;
@@ -1602,6 +1551,12 @@ form span:empty {
     height: 38px;
     width: 38px;
   }
+  .flight {
+    top: 20px;
+    bottom: auto;
+    right: -3%;
+    width: min(39%, 166px);
+  }
   .hero {
     padding-block: 30px 46px;
   }
@@ -1618,18 +1573,6 @@ form span:empty {
   .portrait {
     width: 44px;
     height: 44px;
-  }
-  .landscape::before {
-    width: min(190%, 980px);
-    left: calc(91% - min(99%, 508px));
-    top: 60px;
-    mask-image:
-      linear-gradient(to right, transparent 36%, black 52%),
-      linear-gradient(to bottom, transparent, black 23%, black 36%, transparent 54%);
-  }
-  .landscape::after {
-    background: linear-gradient(transparent 30%, var(--paper) 40%, transparent 75%);
-    opacity: 0.86;
   }
   .intro p {
     max-width: 30em;
@@ -1716,9 +1659,6 @@ form span:empty {
     height: 36px;
     width: 36px;
     font-size: 16px;
-  }
-  .landscape {
-    height: 900px;
   }
   h1 {
     font-size: clamp(52px, 16.8vw, 78px);
@@ -1855,7 +1795,7 @@ form span:empty {
     mix-blend-mode: normal;
   }
   ::view-transition-new(root) {
-    animation: theme-fade 420ms cubic-bezier(.4, 0, .2, 1) both;
+    animation: theme-fade 520ms cubic-bezier(.33, 0, .2, 1) both;
   }
   @keyframes theme-fade {
     from { opacity: 0; }
@@ -1903,4 +1843,45 @@ form span:empty {
 
 @media (min-width: 761px) and (max-width: 1010px) {
   nav a { padding-inline: 7px; }
+}
+
+.launch { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-intro]:not(:focus-within) .launch {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: var(--paper);
+    color: var(--ink);
+    animation: unveil 950ms ease-in-out both;
+  }
+  .launch svg { grid-area: 1 / 1; }
+  .launch svg:first-child {
+    width: 54px;
+    height: 54px;
+    animation: unfold-mark 540ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  .launch svg:last-child {
+    animation: takeoff 780ms cubic-bezier(.42,0,.65,1) both;
+  }
+}
+
+@keyframes unveil {
+  0%, 53% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes unfold-mark {
+  from { opacity: 0; transform: translateY(8px) scale(.82); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes takeoff {
+  0% { opacity: 0; transform: translate(-94px,38px) rotate(18deg); }
+  24% { opacity: 1; }
+  50% { transform: translate(-8px,3px) rotate(-12deg); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translate(104px,-72px) rotate(-22deg); }
 }
