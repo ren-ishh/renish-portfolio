@@ -1,6 +1,7 @@
 "use client";
 
 import { Monogram } from "./Marks";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
@@ -32,17 +33,71 @@ export default function Navbar() {
 
   useEffect(() => {
     const sections = document.querySelectorAll<HTMLElement>("main > section");
+    const greeting = document.querySelector<HTMLElement>("#home .hello");
+    const brand = header.current?.querySelector<HTMLElement>(".brand");
+    const identity = header.current?.querySelector<HTMLElement>(".brand-identity");
+    const avatar = identity?.querySelector<HTMLElement>(".brand-avatar");
+    const actions = header.current?.querySelector<HTMLElement>(".header-actions");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
     function update() {
-      header.current?.classList.toggle("scrolled", window.scrollY > 4);
+      frame = 0;
+      const bar = header.current;
+      bar?.classList.toggle("scrolled", window.scrollY > 4);
+      if (bar && greeting) {
+        // Hand off the live greeting to its visual twin in the header,
+        // starting at the original position and shrinking into the brand slot.
+        const h = bar.getBoundingClientRect();
+        const g = greeting.getBoundingClientRect();
+        const start = h.bottom + 18;
+        const distance = 18 + Math.max(g.height, 40);
+        const progress = Math.min(1, Math.max(0, (start - g.top) / distance));
+        const ease = (value: number) => value * value * (3 - 2 * value);
+        const blend = reducedMotion.matches
+          ? Number(progress >= 0.5)
+          : ease(Math.min(1, Math.max(0, (progress - 0.14) / 0.22)));
+        const sourceBlend = reducedMotion.matches
+          ? blend
+          : ease(Math.min(1, progress / 0.18));
+        const travel = reducedMotion.matches ? blend : ease(progress);
+        bar.style.setProperty("--identity-blend", String(blend));
+        bar.style.setProperty("--identity-progress", String(travel));
+        greeting.style.setProperty("--identity-blend", String(sourceBlend));
+        if (brand && identity && avatar && actions) {
+          const target = brand.getBoundingClientRect();
+          const navRect = nav.current?.getBoundingClientRect();
+          const rightEdge = navRect?.width ? navRect.left : actions.getBoundingClientRect().left;
+          const maxScale = Math.max(1, (rightEdge - target.left - 6) / identity.offsetWidth);
+          const sourceScale = Math.min(1.65, maxScale, g.height / avatar.offsetHeight);
+          const offset = (g.top + g.height / 2 - target.top - target.height / 2) * (1 - travel);
+          bar.style.setProperty("--identity-offset", `${offset}px`);
+          bar.style.setProperty("--identity-scale", String(1 + (sourceScale - 1) * (1 - travel)));
+        }
+      }
       let current = "home";
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= window.innerHeight * 0.35) current = section.id;
       }
       setActive(current);
     }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    const observer = new ResizeObserver(schedule);
+    if (header.current) observer.observe(header.current);
+    if (greeting) observer.observe(greeting);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    reducedMotion.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reducedMotion.removeEventListener("change", schedule);
+      greeting?.style.removeProperty("--identity-blend");
+    };
   }, []);
 
   function applyTheme() {
@@ -82,9 +137,14 @@ export default function Navbar() {
       }}
     >
       <div className="wrap header-inner">
-        <a className="brand" href="#home" onClick={() => setOpen(false)}>
-          <Monogram />
-          Renish R
+        <a className="brand" href="#home" aria-label="Renish R, home" onClick={() => setOpen(false)}>
+          <span className="brand-mark" aria-hidden="true"><Monogram /></span>
+          <span className="brand-identity" aria-hidden="true">
+            <span className="brand-avatar">
+              <Image src="/renish.webp" alt="" width={36} height={36} unoptimized />
+            </span>
+            <span>Hey, I’m <strong>Renish R</strong></span>
+          </span>
         </a>
         <nav ref={nav} id="nav" className={open ? "glass open" : "glass"} aria-label="Main">
           {links.map((label) => (
@@ -106,15 +166,6 @@ export default function Navbar() {
             Let’s talk <ArrowUpRight size={18} />
           </a>
           <button
-            aria-label={open ? "Close navigation" : "Open navigation"}
-            aria-expanded={open}
-            aria-controls="nav"
-            className="icon-btn glass menu"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-          <button
             className="theme"
             onClick={toggleTheme}
             aria-label="Toggle light and dark mode"
@@ -135,6 +186,15 @@ export default function Navbar() {
                   d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2" />
               </svg>
             </span>
+          </button>
+          <button
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            aria-controls="nav"
+            className="icon-btn glass menu"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
           </button>
         </div>
       </div>
