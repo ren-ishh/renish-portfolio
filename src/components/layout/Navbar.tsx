@@ -2,7 +2,7 @@
 
 import { Monogram } from "./Marks";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const links = ["Home", "Skills", "Projects", "Lab", "Activity", "About"];
 
@@ -56,11 +56,23 @@ export default function Navbar() {
   }
 
   function toggleTheme() {
-    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       applyTheme();
       return;
     }
-    document.startViewTransition(applyTheme);
+    function changeWithEclipse() {
+      applyTheme();
+      header.current?.querySelector(".lens svg")?.animate(
+        [
+          { offset: 0.25, filter: "drop-shadow(0 0 4px #fff9)" },
+          { offset: 0.44, filter: "drop-shadow(0 0 2px #ffcb75) drop-shadow(0 0 5px #ffaf41)" },
+          { offset: 0.68, filter: "drop-shadow(0 0 4px #fff9)" },
+        ],
+        { duration: 620 },
+      );
+    }
+    if (document.startViewTransition) document.startViewTransition(changeWithEclipse);
+    else changeWithEclipse();
   }
 
   return (
@@ -88,12 +100,26 @@ export default function Navbar() {
         </nav>
         <div className="header-actions">
           <button
-            className="icon-btn theme"
+            className="theme"
             onClick={toggleTheme}
             aria-label="Toggle light and dark mode"
           >
-            <Moon size={16} />
-            <Sun size={17} />
+            <span className="sky" aria-hidden="true">
+              <span>Dark</span><span>Light</span>
+            </span>
+            <span className="lens" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="24" height="24">
+                <defs>
+                  <mask id="eclipse">
+                    <rect width="32" height="32" fill="white" />
+                    <circle className="shadow-disc" cx="16" cy="16" r="10.2" fill="black" />
+                  </mask>
+                </defs>
+                <circle className="disc" cx="16" cy="16" r="11" fill="white" mask="url(#eclipse)" />
+                <path className="rays" stroke="white" strokeWidth="2" strokeLinecap="round"
+                  d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2" />
+              </svg>
+            </span>
           </button>
           <a href="#contact" className="pill talk" onClick={() => setOpen(false)}>
             Let’s talk <ArrowUpRight size={18} />
