@@ -32,7 +32,7 @@ export default function Navbar() {
   useEffect(() => {
     const sections = document.querySelectorAll<HTMLElement>("main > section");
     function update() {
-      header.current?.classList.toggle("scrolled", window.scrollY > 45);
+      header.current?.classList.toggle("scrolled", window.scrollY > 4);
       let current = "home";
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= window.innerHeight * 0.35) current = section.id;
@@ -42,6 +42,14 @@ export default function Navbar() {
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  useEffect(() => {
+    // Decode the other background before the first switch without competing with the hero.
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.src = document.documentElement.dataset.theme === "dark" ? "/alpine.webp" : "/night.webp";
+    void image.decode().catch(() => {});
   }, []);
 
   function applyTheme() {
@@ -54,16 +62,11 @@ export default function Navbar() {
     }
   }
 
-  function toggleTheme(event: React.MouseEvent<HTMLButtonElement>) {
+  function toggleTheme() {
     if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       applyTheme();
       return;
     }
-    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
-    document.documentElement.style.setProperty(
-      "--switch-origin",
-      left + width / 2 + "px " + (top + height / 2) + "px",
-    );
     document.startViewTransition(applyTheme);
   }
 

@@ -85,14 +85,6 @@ body::after {
 [data-theme="dark"] dialog::backdrop {
   background: #05060965;
 }
-[data-theme="dark"] header {
-  background: transparent;
-}
-[data-theme="dark"] header.scrolled {
-  background-color: #090b0e77;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
 @media (max-width:760px) {
   [data-theme="dark"] body::after {
     inset: 0;
@@ -209,7 +201,17 @@ header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: linear-gradient(var(--sky), transparent);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+header.scrolled {
+  background-color: rgb(232 241 250 / 82%);
+  box-shadow: 0 1px 0 var(--line);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+[data-theme="dark"] header.scrolled {
+  background-color: #090b0e77;
+  box-shadow: none;
 }
 .header-inner {
   height: 92px;
@@ -1843,21 +1845,21 @@ form span:empty {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Capture final colors once, then blend the two full-page snapshots. */
+  :root:active-view-transition * {
+    transition: none !important;
+  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
   }
   ::view-transition-new(root) {
-    animation: daylight 0.52s cubic-bezier(0.35, 0, 0.12, 1);
+    animation: theme-fade 420ms cubic-bezier(.4, 0, .2, 1) both;
   }
-  @keyframes daylight {
-    from {
-      clip-path: circle(0 at var(--switch-origin));
-    }
-    to {
-      clip-path: circle(145vmax at var(--switch-origin));
-    }
+  @keyframes theme-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   .project {
