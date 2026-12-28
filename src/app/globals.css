@@ -389,7 +389,7 @@ footer a:hover,
   transition-timing-function: linear(0, .78 39%, .78 49%, 1 90%, 1);
 }
 [data-theme="dark"] .disc { transform: scale(1); }
-[data-theme="dark"] .rays {
+[data-theme="dark"] .lens .rays {
   opacity: 0;
   transform: rotate(65deg) scale(.6);
   transition-delay: 0s;
@@ -551,7 +551,7 @@ em {
   font-style: italic;
   letter-spacing: -0.019em;
 }
-.rays {
+.profile-rays {
   position: absolute;
   top: -16px;
   left: -21px;
@@ -559,7 +559,7 @@ em {
   color: var(--accent);
   transition: transform 0.32s;
 }
-.portrait:hover .rays {
+.portrait:hover .profile-rays {
   transform: translate(-4px, -5px) rotate(-9deg);
 }
 h1 em {
@@ -573,6 +573,38 @@ h1 em {
 h1 span {
   color: var(--ink);
 }
+.heading-ink {
+  display: inline-block;
+  white-space: nowrap;
+}
+.heading-script {
+  color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Reveal each line in place without changing its wrapping or text metrics.
+     The italic line finishes with the existing handwritten underline. */
+  .heading-ink {
+    animation: write-heading 680ms 640ms cubic-bezier(.45, 0, .2, 1) backwards;
+  }
+  .heading-script {
+    animation-duration: 860ms;
+    animation-delay: 1240ms;
+  }
+  .profile-rays path {
+    stroke-dasharray: 1;
+    animation: draw-line 560ms 620ms cubic-bezier(.3, .7, .3, 1) backwards;
+  }
+}
+@keyframes write-heading {
+  from {
+    opacity: .3;
+    clip-path: inset(-.18em 100% -.36em -.16em);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-.18em -.24em -.36em -.16em);
+  }
+}
 .swoosh {
   position: absolute;
   width: 61%;
@@ -580,7 +612,7 @@ h1 span {
   right: 0.09em;
   color: var(--accent);
   stroke-dasharray: 1;
-  animation: draw-line 0.95s 0.42s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+  animation: draw-line 0.75s 1.98s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
 }
 @keyframes draw-line {
   from {
@@ -595,7 +627,7 @@ h1 span {
   color: var(--ink);
 }
 @media (max-width: 760px) {
-  .rays {
+  .profile-rays {
     width: 21px;
     left: -13px;
     top: -9px;
