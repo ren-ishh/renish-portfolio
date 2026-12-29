@@ -584,11 +584,11 @@ h1 span {
   /* Reveal each line in place without changing its wrapping or text metrics.
      The italic line finishes with the existing handwritten underline. */
   .heading-ink {
-    animation: write-heading 680ms 640ms cubic-bezier(.45, 0, .2, 1) backwards;
+    animation: write-heading 280ms 400ms cubic-bezier(.45, 0, .2, 1) backwards;
   }
   .heading-script {
-    animation-duration: 860ms;
-    animation-delay: 1240ms;
+    animation-duration: 340ms;
+    animation-delay: 620ms;
   }
   .profile-rays path {
     stroke-dasharray: 1;
@@ -612,7 +612,7 @@ h1 span {
   right: 0.09em;
   color: var(--accent);
   stroke-dasharray: 1;
-  animation: draw-line 0.75s 1.98s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
+  animation: draw-line 0.3s 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) backwards;
 }
 @keyframes draw-line {
   from {
